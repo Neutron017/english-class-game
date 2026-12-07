@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Team Battle — Выбор экрана</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1e8;
+      --surface: #fdfbf6;
+      --raised: #eae4d7;
+      --hairline: rgba(26, 24, 21, 0.08);
+      --border: rgba(26, 24, 21, 0.14);
+      --text: #1a1815;
+      --secondary: #575047;
+      --muted: #70685d;
+      --eyebrow: #8c4b14;
+      --positive: #15733a;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ui-icon {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .card-facets {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .starburst-seal {
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Шапка */
+    .header {
+      height: 64px;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: rgba(253, 251, 246, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--positive);
+      display: inline-block;
+    }
+
+    /* Основная сцена */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 44px 32px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      animation: enterUp 320ms var(--ease-out) both;
+    }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--eyebrow);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 4.6vw, 54px);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      color: #181715;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--secondary);
+      max-width: 34rem;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--eyebrow);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: #1a1815;
+      color: #fdfbf6;
+      box-shadow: 0 8px 18px -6px rgba(26, 24, 21, 0.32);
+    }
+
+    .btn-primary:hover {
+      background-color: #322e28;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--raised);
+      border-color: rgba(26, 24, 21, 0.24);
+    }
+
+    .print-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #7e36b3;
+      text-decoration: none;
+      padding: 6px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .print-link:hover {
+      color: #5b2187;
+      border-bottom-color: rgba(126, 54, 179, 0.35);
+    }
+
+    .session-strip {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      width: 100%;
+    }
+
+    .session-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .team-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .team-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .team-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .team-pts {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Правая колонка: 4 мини-карточки раундов + быстрые ссылки */
+    .showcase-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: enterUp 360ms var(--ease-out) 60ms both;
+    }
+
+    .mini-deck {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .mini-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 158px;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .mini-card.card-r1 {
+      background: linear-gradient(155deg, #3c75ec 0%, #2457cb 50%, #16378a 100%);
+      box-shadow: 0 12px 24px -10px rgba(22, 55, 138, 0.42);
+    }
+
+    .mini-card.card-r2 {
+      background: linear-gradient(155deg, #3ba058 0%, #247b40 50%, #114b24 100%);
+      box-shadow: 0 12px 24px -10px rgba(17, 75, 36, 0.42);
+    }
+
+    .mini-card.card-r3 {
+      background: linear-gradient(155deg, #e16c40 0%, #c14824 50%, #832712 100%);
+      box-shadow: 0 12px 24px -10px rgba(131, 39, 18, 0.42);
+    }
+
+    .mini-card.card-r4 {
+      background: linear-gradient(155deg, #a758db 0%, #833ab7 50%, #501b77 100%);
+      box-shadow: 0 12px 24px -10px rgba(80, 27, 119, 0.42);
+    }
+
+    .mini-card:active {
+      transform: scale(0.97);
+    }
+
+    .mini-card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-card-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .mini-card-body {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+    }
+
+    .mini-card-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .mini-card-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      background-color: rgba(0, 0, 0, 0.16);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .device-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 6px 18px -10px rgba(26, 24, 21, 0.1);
+    }
+
+    .device-row {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .device-row:hover {
+      background-color: var(--raised);
+      border-color: var(--border);
+    }
+
+    .device-row .ui-icon {
+      color: var(--muted);
+    }
+
+    .device-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .device-desc {
+      font-size: 12px;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--secondary);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      line-height: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mini-card:hover {
+        transform: translateY(-4px);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .header { padding: 0 20px; }
+      .main {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 32px 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mini-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="/" class="brand">
+      <span id="brandMark"></span>
+      <span id="brandTitle">English Team Battle</span>
+    </a>
+    <div class="header-meta">
+      <span class="live-dot" id="serverDot"></span>
+      <span id="serverMeta">A1–A2 · Локальный сервер</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero-copy">
+      <div class="eyebrow">Командная игра · Уровень A1–A2</div>
+      <h1 id="heroTitle">English Team Battle</h1>
+      <p class="subtitle">
+        Выведите экран доски на проектор в аудитории и управляйте четырьмя раундами, подсказками и баллами с ноутбука ведущего
+      </p>
+
+      <div class="actions">
+        <a href="/board" class="btn btn-primary">
+          <span>Открыть экран доски</span>
+          <span id="iconBoardArrow"></span>
+        </a>
+        <a href="/host" class="btn btn-secondary">
+          <span id="iconHost"></span>
+          <span>Панель ведущего</span>
+        </a>
+      </div>
+
+      <a href="/print" class="print-link">
+        <span id="iconPrint"></span>
+        <span>Лист А4 с карточками для Раунда 4</span>
+      </a>
+
+      <div class="session-strip" id="sessionStrip">
+        <div class="session-label" id="sessionStatus">Загрузка текущей сессии</div>
+        <div class="team-chips" id="teamChips"></div>
+      </div>
+    </section>
+
+    <aside class="showcase-col" aria-label="Четыре раунда и устройства">
+      <div class="mini-deck" id="miniDeck"></div>
+
+      <div class="device-card">
+        <a href="/board" class="device-row">
+          <span id="devBoardIcon"></span>
+          <div>
+            <div class="device-title">Экран доски</div>
+            <div class="device-desc">Компьютер аудитории или проектор для студентов</div>
+          </div>
+          <span class="keycap">/board</span>
+        </a>
+        <a href="/host" class="device-row">
+          <span id="devHostIcon"></span>
+          <div>
+            <div class="device-title">Панель ведущего</div>
+            <div class="device-desc">Ноутбук преподавателя: ответы, таймер, редактор</div>
+          </div>
+          <span class="keycap">/host</span>
+        </a>
+        <a href="/print" class="device-row">
+          <span id="devPrintIcon"></span>
+          <div>
+            <div class="device-title">Карточки А4 (Раунд 4)</div>
+            <div class="device-desc">Готовый макет Explain the Word для печати</div>
+          </div>
+          <span class="keycap">/print</span>
+        </a>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/ui-kit.js"></script>
+  <script>
+    const { icon, brandMark, starburstSeal, facetBg, ROUND_THEMES, escapeHtml } = window.UIKit;
+
+    document.getElementById("brandMark").innerHTML = brandMark(22);
+    document.getElementById("iconBoardArrow").innerHTML = icon("arrowRight", 16);
+    document.getElementById("iconHost").innerHTML = icon("sliders", 16);
+    document.getElementById("iconPrint").innerHTML = icon("printer", 16);
+    document.getElementById("devBoardIcon").innerHTML = icon("monitor", 16);
+    document.getElementById("devHostIcon").innerHTML = icon("sliders", 16);
+    document.getElementById("devPrintIcon").innerHTML = icon("printer", 16);
+
+    const cardDefs = [
+      { key: "round1", cls: "card-r1", id: "countR1", defText: "36 слов", variant: 0 },
+      { key: "round2", cls: "card-r2", id: "countR2", defText: "12 карточек", variant: 1 },
+      { key: "round3", cls: "card-r3", id: "countR3", defText: "4 категории", variant: 2 },
+      { key: "round4", cls: "card-r4", id: "countR4", defText: "120 сек на ход", variant: 3 }
+    ];
+
+    document.getElementById("miniDeck").innerHTML = cardDefs
+      .map((c) => {
+        const t = ROUND_THEMES[c.key];
+        return `
+          <a href="/board" class="mini-card ${c.cls}">
+            ${facetBg(c.variant, true)}
+            <div class="mini-card-top">
+              <span class="mini-card-idx">${t.index}</span>
+              ${starburstSeal(c.key, 48)}
+            </div>
+            <div class="mini-card-body">
+              <div class="mini-card-title">${escapeHtml(t.title)}</div>
+              <span class="mini-card-pill" id="${c.id}">${c.defText}</span>
+            </div>
+          </a>
+        `;
+      })
+      .join("");
+
+    const screenTitles = {
+      lobby: "Лобби (4 карточки)",
+      round1: "Раунд 1 · 4 Pics 1 Word",
+      round2: "Раунд 2 · Lucky 9 Cards",
+      round3: "Раунд 3 · Jeopardy Quiz",
+      round4: "Раунд 4 · Explain the Word",
+      podium: "Итоги игры"
+    };
+
+    function pluralRu(n, one, few, many) {
+      const abs = Math.abs(Number(n) || 0);
+      const m10 = abs % 10;
+      const m100 = abs % 100;
+      if (m10 === 1 && m100 !== 11) return one;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+      return many;
+    }
+
+    async function loadSessionInfo() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const state = await res.json();
+
+        const r1Count = state.round1?.items?.length || 0;
+        const r2Count = state.round2?.cards?.length || 0;
+        const r3Count = state.round3?.categories?.length || 0;
+        const r4Dur = state.settings?.round4Duration || 60;
+
+        document.getElementById("countR1").textContent = `${r1Count} ${pluralRu(r1Count, "слово", "слова", "слов")}`;
+        document.getElementById("countR2").textContent = `${r2Count} ${pluralRu(r2Count, "карточка", "карточки", "карточек")}`;
+        document.getElementById("countR3").textContent = `${r3Count} ${pluralRu(r3Count, "категория", "категории", "категорий")}`;
+        document.getElementById("countR4").textContent = `${r4Dur} сек на ход`;
+
+        const activeScreen = screenTitles[state.settings?.currentScreen] || "Лобби";
+        document.getElementById("sessionStatus").textContent = `Текущий экран на доске: ${activeScreen}`;
+
+        const chips = (state.teams || [])
+          .map(
+            (t) => `
+            <div class="team-chip">
+              <span class="team-dot" style="background-color:${escapeHtml(t.color)}"></span>
+              <span>${escapeHtml(t.name)}</span>
+              <span class="team-pts">${Number(t.score) || 0}</span>
+            </div>
+          `
+          )
+          .join("");
+        document.getElementById("teamChips").innerHTML = chips;
+      } catch (_) {
+        document.getElementById("sessionStatus").textContent = "Готово к запуску";
+      }
+    }
+
+    loadSessionInfo();
+  </script>
+</body>
+</html>

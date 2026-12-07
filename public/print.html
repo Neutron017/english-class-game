@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Карточки для печати — Раунд 4 (Explain the Word)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1e8;
+      --surface: #fdfbf6;
+      --raised: #eae4d7;
+      --hairline: rgba(26, 24, 21, 0.08);
+      --border: rgba(126, 54, 179, 0.24);
+      --text: #1a1815;
+      --secondary: #575047;
+      --muted: #70685d;
+      /* Тематика Карточки 04: Аметист и Орхидея */
+      --accent: #7e36b3;
+      --accent-dark: #4f1b75;
+      --accent-seal: #ebb7fc;
+      --accent-tint: #f8f0fd;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(158, 82, 212, 0.1), transparent 70%);
+      color: var(--text);
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ui-icon {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .card-facets {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .starburst-seal {
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.24));
+    }
+
+    .toolbar {
+      position: relative;
+      max-width: 1040px;
+      margin: 0 auto 24px;
+      background: linear-gradient(150deg, #a556da 0%, #7e36b3 52%, #4f1b75 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 18px 22px;
+      border-radius: 18px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 28px -12px rgba(79, 27, 117, 0.42);
+    }
+
+    .toolbar-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .toolbar-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .toolbar-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 4px;
+    }
+
+    .toolbar-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background-color: rgba(0, 0, 0, 0.18);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:hover {
+      background-color: rgba(0, 0, 0, 0.32);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: #ffffff;
+      border-color: #ffffff;
+      color: var(--accent-dark);
+    }
+
+    .btn-primary:hover {
+      background-color: #f4f1e8;
+    }
+
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(79, 27, 117, 0.24);
+      color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    .sheet {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .print-card {
+      background-color: var(--surface);
+      border: 1.5px dashed rgba(126, 54, 179, 0.38);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 184px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      box-shadow: 0 4px 12px -6px rgba(79, 27, 117, 0.14);
+    }
+
+    .print-card.is-bonus {
+      border-color: rgba(217, 119, 6, 0.55);
+      border-top-color: #d97706;
+      background-color: #fffdf5;
+    }
+
+    .print-block-header {
+      grid-column: 1 / -1;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background-color: var(--accent-tint);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-center {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .card-word {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .card-trans {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-top: 4px;
+    }
+
+    .card-hints {
+      background-color: var(--accent-tint);
+      border: 1px solid rgba(126, 54, 179, 0.18);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--secondary);
+      line-height: 1.4;
+    }
+
+    .card-hints-lbl {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    @media (max-width: 780px) {
+      .sheet { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { max-width: 100%; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+      .print-card {
+        background-color: #ffffff;
+        border: 1px dashed #444444;
+        border-top: 3px solid #6b2ca0;
+        border-radius: 6px;
+        box-shadow: none;
+      }
+      .card-hints {
+        background-color: #f8f6fb;
+        border-color: #dddddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" id="toolbar">
+    <div id="toolbarFacets"></div>
+    <div class="toolbar-left">
+      <div id="toolbarSeal"></div>
+      <div>
+        <h1 class="toolbar-title">04 · Explain the Word — Карточки для печати</h1>
+        <p class="toolbar-sub" id="toolbarMeta">Распечатайте лист А4 и разрежьте по пунктирным линиям. Список редактируется в панели ведущего.</p>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <a href="/host" class="btn">
+        <span id="icoBack"></span>
+        <span>В панель ведущего</span>
+      </a>
+      <button class="btn btn-primary" onclick="window.print()">
+        <span id="icoPrint"></span>
+        <span>Печать</span>
+        <span class="keycap">Ctrl+P</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="sheet" id="cardsSheet">Загрузка карточек</main>
+
+  <script src="/ui-kit.js"></script>
+  <script>
+    const { icon, starburstSeal, facetBg, escapeHtml, formatIndex } = window.UIKit;
+    document.getElementById("toolbarFacets").outerHTML = facetBg(3, true);
+    document.getElementById("toolbarSeal").innerHTML = starburstSeal("round4", 54);
+    document.getElementById("icoBack").innerHTML = icon("arrowLeft", 15);
+    document.getElementById("icoPrint").innerHTML = icon("printer", 15);
+
+    async function loadCards() {
+      try {
+        const res = await fetch("/api/state");
+        const state = await res.json();
+        const cards = state.round4?.printableCards || [];
+        const teams = state.teams || [];
+        const wpp = Math.max(1, Number(state.round4?.wordsPerPlayer) || 10);
+        const ppt = Math.max(1, Number(state.round4?.playersPerTeam) || 3);
+        const basePts = Number(state.settings?.round4PointsPerWord) || 100;
+        const bonusPts = Number(state.settings?.round4BonusPoints) || basePts * 2;
+        document.getElementById("toolbarMeta").textContent =
+          `${cards.length} карточек (${Math.ceil(cards.length / wpp)} блоков по ${wpp} слов · +${basePts} обычное / +${bonusPts} бонус №${wpp})`;
+
+        const sheet = document.getElementById("cardsSheet");
+        const parts = [];
+        cards.forEach((c, i) => {
+          const bIdx = Math.floor(i / wpp);
+          const posInBlock = i % wpp;
+          const tIdx = typeof c.teamIndex === "number" ? c.teamIndex : Math.floor(bIdx / ppt);
+          const pNum = typeof c.playerNumber === "number" ? c.playerNumber : (bIdx % ppt) + 1;
+          const teamName = teams[tIdx % Math.max(1, teams.length)]?.name || `Команда ${tIdx + 1}`;
+          const isBonus = Boolean(c.bonus);
+          const pts = Number(c.points) || (isBonus ? bonusPts : basePts);
+          if (posInBlock === 0) {
+            parts.push(
+              `<div class="print-block-header">Команда ${tIdx + 1} (${escapeHtml(teamName)}) — Блок ${bIdx + 1} · Игрок ${pNum} (${wpp} слов)</div>`
+            );
+          }
+          parts.push(`
+            <article class="print-card ${isBonus ? "is-bonus" : ""}">
+              <div class="card-top" style="${isBonus ? "color:#b45309" : ""}">
+                <span>Блок ${bIdx + 1} · Игрок ${pNum}</span>
+                <span>${isBonus ? `★ BONUS +${pts}` : `#${posInBlock + 1}/${wpp} · +${pts}`}</span>
+              </div>
+              <div class="card-center">
+                <div class="card-word">${escapeHtml(c.word)}</div>
+                <div class="card-trans">${escapeHtml(c.translation)}</div>
+              </div>
+              <div class="card-hints">
+                <span class="card-hints-lbl">Подсказки:</span>${escapeHtml(c.hints || "—")}
+              </div>
+            </article>
+          `);
+        });
+        sheet.innerHTML = parts.join("");
+      } catch (e) {
+        document.getElementById("cardsSheet").textContent = "Не удалось загрузить карточки";
+      }
+    }
+
+    loadCards();
+  </script>
+</body>
+</html>

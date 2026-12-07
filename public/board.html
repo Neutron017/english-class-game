@@ -1,0 +1,4611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Экран доски — English Team Battle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1e8;
+      --surface: #fdfbf6;
+      --surface-hover: #ffffff;
+      --raised: #eae4d7;
+      --hairline: rgba(26, 24, 21, 0.08);
+      --border: rgba(26, 24, 21, 0.14);
+      --border-strong: rgba(26, 24, 21, 0.26);
+      --edge-tactile: rgba(26, 24, 21, 0.22);
+      --scrim: rgba(22, 19, 15, 0.56);
+      --badge-dark: rgba(22, 19, 15, 0.8);
+      --text: #1a1815;
+      --secondary: #575047;
+      --muted: #70685d;
+      --eyebrow: #8c4b14;
+
+      /* Активная карточная палитра (переопределяется по data-theme) */
+      --theme-base: #8c4b14;
+      --theme-light: #b66824;
+      --theme-dark: #5e310a;
+      --theme-seal: #fbd479;
+      --theme-seal-ink: #5e310a;
+      --theme-tint: #f8f1e4;
+      --theme-border: rgba(140, 75, 20, 0.28);
+      --theme-edge: #6f3b0e;
+      --theme-wash: none;
+
+      --positive: #15733a;
+      --positive-soft: #eaf7ef;
+      --positive-border: rgba(21, 115, 58, 0.28);
+      --negative: #b91c1c;
+      --negative-soft: #fdf2f2;
+      --negative-border: rgba(185, 28, 28, 0.26);
+
+      --shadow-sm: 0 2px 6px rgba(26, 24, 21, 0.06);
+      --shadow-md: 0 10px 24px -6px rgba(26, 24, 21, 0.12);
+      --shadow-modal: 0 24px 56px -12px rgba(20, 18, 14, 0.3);
+
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --topbar-h: 68px;
+      --zoom-factor: 1;
+      --vh-unit: calc(100dvh / var(--zoom-factor, 1));
+    }
+
+    /* Тематические миры 4 карточек */
+    body[data-theme="round1"] {
+      --theme-base: #2154c9;
+      --theme-light: #3972eb;
+      --theme-dark: #153687;
+      --theme-seal: #9fe4ff;
+      --theme-seal-ink: #112f72;
+      --theme-tint: #edf6ff;
+      --theme-border: rgba(33, 84, 201, 0.28);
+      --theme-edge: #1842a6;
+      --theme-wash: radial-gradient(ellipse 85% 52% at 50% -4%, rgba(57, 114, 235, 0.11), transparent 72%);
+    }
+
+    body[data-theme="round2"] {
+      --theme-base: #1f783d;
+      --theme-light: #359652;
+      --theme-dark: #124a24;
+      --theme-seal: #e5f596;
+      --theme-seal-ink: #124722;
+      --theme-tint: #eef9f1;
+      --theme-border: rgba(31, 120, 61, 0.28);
+      --theme-edge: #145429;
+      --theme-wash: radial-gradient(ellipse 85% 52% at 50% -4%, rgba(53, 150, 82, 0.11), transparent 72%);
+    }
+
+    body[data-theme="round3"] {
+      --theme-base: #bf4622;
+      --theme-light: #dc633a;
+      --theme-dark: #822611;
+      --theme-seal: #fbd479;
+      --theme-seal-ink: #5e1c0c;
+      --theme-tint: #fdf2ec;
+      --theme-border: rgba(191, 70, 34, 0.28);
+      --theme-edge: #933114;
+      --theme-wash: radial-gradient(ellipse 85% 52% at 50% -4%, rgba(220, 99, 58, 0.11), transparent 72%);
+    }
+
+    body[data-theme="round4"] {
+      --theme-base: #7e36b3;
+      --theme-light: #9e52d4;
+      --theme-dark: #4f1b75;
+      --theme-seal: #ebb7fc;
+      --theme-seal-ink: #411363;
+      --theme-tint: #f8f0fd;
+      --theme-border: rgba(126, 54, 179, 0.28);
+      --theme-edge: #5d218a;
+      --theme-wash: radial-gradient(ellipse 85% 52% at 50% -4%, rgba(158, 82, 212, 0.11), transparent 72%);
+    }
+
+    body[data-theme="podium"] {
+      --theme-base: #b56a12;
+      --theme-light: #d98b24;
+      --theme-dark: #7a4308;
+      --theme-seal: #fbd479;
+      --theme-seal-ink: #5e3609;
+      --theme-tint: #fef7e6;
+      --theme-border: rgba(181, 106, 18, 0.30);
+      --theme-edge: #8c4f0d;
+      --theme-wash: radial-gradient(ellipse 85% 52% at 50% -4%, rgba(217, 139, 36, 0.12), transparent 72%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--theme-wash);
+      color: var(--text);
+      height: calc(100vh / var(--zoom-factor, 1));
+      height: var(--vh-unit);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms var(--ease-out);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      touch-action: manipulation;
+    }
+
+    .ui-icon {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .starburst-seal {
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+    }
+
+    .card-facets {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================
+       ШАПКА (68px) И ПРОЕКТОРНОЕ ТАБЛО КОМАНД
+       ========================================== */
+    .topbar {
+      height: var(--topbar-h);
+      padding: 0 24px;
+      background-color: rgba(253, 251, 246, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(210px, 310px) minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+      transition: border-color 200ms var(--ease-out);
+    }
+
+    body[data-theme^="round"] .topbar,
+    body[data-theme="podium"] .topbar {
+      border-bottom-color: var(--theme-border);
+    }
+
+    body[data-theme^="round"] .topbar::after,
+    body[data-theme="podium"] .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--theme-dark), var(--theme-light), var(--theme-dark));
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      cursor: pointer;
+      padding: 4px 6px 4px 2px;
+      border-radius: 10px;
+      text-align: left;
+      transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .brand:active {
+      transform: scale(0.98);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--raised);
+      border: 1px solid var(--hairline);
+      color: var(--text);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    body[data-theme^="round"] .brand-mark,
+    body[data-theme="podium"] .brand-mark {
+      background: linear-gradient(150deg, var(--theme-light), var(--theme-dark));
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .round-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    body[data-theme^="round"] .round-badge,
+    body[data-theme="podium"] .round-badge {
+      color: var(--theme-base);
+      font-weight: 600;
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .scoreboard.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .team-pill {
+      position: relative;
+      flex: 0 1 248px;
+      min-width: 152px;
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .team-pill::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: var(--team-color, var(--theme-base));
+      opacity: 0;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .team-pill.active {
+      background-color: var(--surface-hover);
+      border-color: var(--theme-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-pill.active::before {
+      opacity: 1;
+    }
+
+    .team-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .team-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background-color: var(--team-color, var(--theme-base));
+    }
+
+    .team-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .team-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .team-pill.active .team-name {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .turn-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .turn-caption[hidden] {
+      display: none;
+    }
+
+    .team-score {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .team-pill.active .team-score {
+      color: var(--text);
+    }
+
+    .team-score.is-updated {
+      color: var(--theme-base);
+      transform: translateY(-2px);
+    }
+
+    /* Всплывающие дельты счёта */
+    .score-float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    .score-float {
+      position: fixed;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-md);
+      animation: floatDelta 1.5s var(--ease-out) forwards;
+      transform: translateX(-100%);
+    }
+
+    .score-float.is-positive {
+      background-color: var(--positive);
+    }
+
+    .score-float.is-negative {
+      background-color: var(--negative);
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translate(-100%, -4px); }
+      18% { opacity: 1; transform: translate(-100%, 4px); }
+      78% { opacity: 1; transform: translate(-100%, 8px); }
+      100% { opacity: 0; transform: translate(-100%, 16px); }
+    }
+
+    .top-controls {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .lobby-return-btn {
+      width: auto;
+      padding: 0 14px;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border-color: var(--theme-border);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn[aria-pressed="false"] {
+      color: var(--muted);
+    }
+
+    .brand:focus-visible,
+    .icon-btn:focus-visible,
+    .round-card:focus-visible,
+    .r1-photo-box:focus-visible,
+    .mystery-card:focus-visible,
+    .r3-cell:focus-visible,
+    .modal-close-btn:focus-visible,
+    .modal-card:focus-visible {
+      outline: 2px solid var(--theme-base);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================
+       ОСНОВНАЯ СЦЕНА
+       ========================================== */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      padding: 24px 32px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      scroll-padding-top: 24px;
+    }
+
+    .stage.stage-tight {
+      padding: 16px 24px;
+    }
+
+    .stage > * {
+      margin: auto;
+    }
+
+    .stage-enter {
+      animation: stageEnter 240ms var(--ease-out) both;
+    }
+
+    @keyframes stageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardDealIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) rotate(var(--card-tilt, 0deg)) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--card-tilt, 0deg)) scale(1);
+      }
+    }
+
+    @keyframes slotPop {
+      from { opacity: 0.45; transform: translateY(4px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes wordSwap {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Компактная тематическая плашка текущего раунда */
+    .round-hero-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--theme-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .round-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .round-hero-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(150deg, var(--theme-light), var(--theme-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.2);
+    }
+
+    .round-hero-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .round-hero-sub {
+      font-size: 13px;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    .round-hero-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================
+       ЭКРАН ЛОББИ: 4 ЭТАЛОННЫЕ ФАСЕТНЫЕ КАРТОЧКИ
+       ========================================== */
+    .lobby-wrap {
+      width: 100%;
+      max-width: 1180px;
+      padding: 8px 0 16px;
+    }
+
+    .lobby-header {
+      margin-bottom: 36px;
+      padding-left: 4px;
+    }
+
+    .lobby-eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--eyebrow);
+      margin-bottom: 6px;
+    }
+
+    .lobby-title {
+      font-family: var(--font-sans);
+      font-size: clamp(38px, 4.6vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.042em;
+      line-height: 1.03;
+      color: #181715;
+      margin-bottom: 10px;
+    }
+
+    .lobby-sub {
+      font-size: 17px;
+      font-weight: 400;
+      color: #6b645a;
+      line-height: 1.45;
+      max-width: 40rem;
+    }
+
+    .rounds-preview {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      padding: 12px 4px 20px;
+    }
+
+    .round-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 22px 20px 20px;
+      min-height: 316px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      color: #ffffff;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transform: rotate(var(--card-tilt, 0deg));
+      transform-origin: center center;
+      will-change: transform;
+      transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .round-card::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Четыре фирменных цвета карточек с эталонным наклоном */
+    .round-card.card-r1 {
+      --card-tilt: -2.4deg;
+      --card-delay: 40ms;
+      background: linear-gradient(155deg, #3c75ec 0%, #2457cb 48%, #16378a 100%);
+      box-shadow: 0 18px 34px -10px rgba(22, 55, 138, 0.42), 0 4px 12px -2px rgba(22, 55, 138, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .round-card.card-r2 {
+      --card-tilt: 1.8deg;
+      --card-delay: 85ms;
+      background: linear-gradient(155deg, #3ba058 0%, #247b40 48%, #114b24 100%);
+      box-shadow: 0 18px 34px -10px rgba(17, 75, 36, 0.42), 0 4px 12px -2px rgba(17, 75, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .round-card.card-r3 {
+      --card-tilt: -2deg;
+      --card-delay: 125ms;
+      background: linear-gradient(155deg, #e16c40 0%, #c14824 48%, #832712 100%);
+      box-shadow: 0 18px 34px -10px rgba(131, 39, 18, 0.42), 0 4px 12px -2px rgba(131, 39, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .round-card.card-r4 {
+      --card-tilt: 2.3deg;
+      --card-delay: 160ms;
+      background: linear-gradient(155deg, #a758db 0%, #833ab7 48%, #501b77 100%);
+      box-shadow: 0 18px 34px -10px rgba(80, 27, 119, 0.42), 0 4px 12px -2px rgba(80, 27, 119, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .lobby-wrap.stage-enter .round-card {
+      animation: cardDealIn 320ms var(--ease-out) var(--card-delay, 0ms) both;
+    }
+
+    .round-card:active {
+      transform: rotate(0deg) scale(0.97);
+    }
+
+    .round-card-index {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.9);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .round-card-seal {
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .round-card-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .round-card h3 {
+      font-family: var(--font-serif);
+      font-size: clamp(21px, 1.9vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .round-card p {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.42;
+      max-width: 24ch;
+    }
+
+    .round-card-pill {
+      position: relative;
+      z-index: 2;
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      background-color: rgba(0, 0, 0, 0.16);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    /* ==========================================
+       РАУНД 1: 4 PICS 1 WORD (КАРТОЧКА 01 — КОБАЛЬТ И ГОЛУБОЙ)
+       ========================================== */
+    .r1-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .r1-photos {
+      width: 100%;
+      max-width: min(820px, calc((var(--vh-unit) - 312px) * 1.33));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .r1-photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid rgba(33, 84, 201, 0.24);
+      border-bottom: 3px solid var(--theme-edge);
+      background-color: var(--theme-tint);
+      box-shadow: 0 8px 20px -8px rgba(21, 54, 135, 0.22);
+      display: block;
+      padding: 0;
+      text-align: left;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .r1-photo-box:active {
+      transform: scale(0.985);
+    }
+
+    .r1-photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      color: var(--theme-dark);
+      background: linear-gradient(155deg, #eef6ff, #dcebff);
+    }
+
+    .r1-photo-fallback .ui-icon {
+      color: var(--theme-base);
+    }
+
+    .r1-fallback-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--theme-dark);
+      line-height: 1.3;
+    }
+
+    .r1-photo-box img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out);
+    }
+
+    .r1-photo-box img.loaded {
+      opacity: 1;
+      background-color: var(--theme-tint);
+    }
+
+    .r1-photo-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: linear-gradient(145deg, #275cd1, #16378a);
+      color: #9fe4ff;
+      border: 1px solid rgba(159, 228, 255, 0.42);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 10px rgba(16, 40, 102, 0.32);
+    }
+
+    .r1-photo-zoom {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: rgba(253, 251, 246, 0.92);
+      border: 1px solid var(--theme-border);
+      color: var(--theme-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.82;
+      transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .r1-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .r1-slots {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 840px;
+    }
+
+    .letter-slot {
+      flex: 0 1 70px;
+      min-width: 36px;
+      max-width: 70px;
+      aspect-ratio: 0.92;
+      border-radius: 12px;
+      background-color: var(--surface);
+      border: 2px solid rgba(33, 84, 201, 0.34);
+      border-bottom: 4px solid var(--theme-edge);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.7vw, 36px);
+      font-weight: 700;
+      color: var(--theme-dark);
+      cursor: default;
+      box-shadow: 0 6px 14px -6px rgba(21, 54, 135, 0.2);
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .letter-slot.slot-reveal {
+      animation: slotPop 200ms var(--ease-out) both;
+    }
+
+    /* Открытая подсказкой буква — цвет медальона карточки 01 */
+    .letter-slot.hint-locked {
+      background-color: #d6f3ff;
+      border-color: #2f7ae5;
+      border-bottom-color: #1947b5;
+      color: #103280;
+    }
+
+    /* Полностью открытое слово — кобальтовая карта-победа */
+    .letter-slot.correct-word {
+      background: linear-gradient(155deg, #326be0, #183d99);
+      border-color: #9fe4ff;
+      border-bottom: 3px solid #102a6e;
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(21, 54, 135, 0.42);
+    }
+
+    .r1-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      min-height: 28px;
+    }
+
+    .r1-count-text {
+      font-weight: 600;
+      color: var(--theme-base);
+    }
+
+    .meta-sep {
+      color: var(--border-strong);
+    }
+
+    .meta-solved {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    .r1-solved-trans-inline {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--theme-dark);
+    }
+
+    .stage-empty {
+      color: var(--secondary);
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    /* ==========================================
+       РАУНД 2: LUCKY 9 CARDS (КАРТОЧКА 02 — ИЗУМРУД И ЛАЙМ)
+       ========================================== */
+    .r2-wrap {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .r2-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+      height: min(calc(var(--vh-unit) - 186px), 680px);
+      min-height: 410px;
+    }
+
+    .r2-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .mystery-card {
+      position: relative;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #3ba058 0%, #247b40 50%, #114b24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 3px solid #0d3a1b;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 14px 26px -10px rgba(17, 75, 36, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+      transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .mystery-card::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .mystery-card:active {
+      transform: scale(0.97);
+    }
+
+    .mystery-card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+    }
+
+    .mystery-card-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #e5f596;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(229, 245, 150, 0.35);
+    }
+
+    .mystery-card-hover-cue {
+      color: #e5f596;
+      opacity: 0.85;
+      display: inline-flex;
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .mystery-card-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mystery-card .card-num {
+      font-family: var(--font-serif);
+      font-size: clamp(40px, 4.6vw, 60px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .mystery-card-seal {
+      position: relative;
+      z-index: 2;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    /* Открытая карточка — спокойная бумажная поверхность, контрастирующая с неразыгранным изумрудом */
+    .mystery-card.opened {
+      background: var(--raised);
+      border: 1px solid var(--border);
+      border-top: 3px solid rgba(31, 120, 61, 0.45);
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .mystery-card.opened::after,
+    .mystery-card.opened .card-facets,
+    .mystery-card.opened .mystery-card-seal {
+      display: none;
+    }
+
+    .mystery-card.opened .mystery-card-meta {
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border-color: var(--theme-border);
+    }
+
+    .mystery-card.opened .card-num {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      color: var(--muted);
+      text-shadow: none;
+    }
+
+    .mystery-card-result {
+      text-align: right;
+      min-width: 0;
+    }
+
+    .mystery-card-type {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--secondary);
+      line-height: 1.25;
+    }
+
+    .mystery-card-team {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mystery-card-status {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ==========================================
+       РАУНД 3: JEOPARDY QUIZ (КАРТОЧКА 03 — ТЕРРАКОТА И ЗОЛОТО)
+       ========================================== */
+    .r3-wrap {
+      width: 100%;
+      max-width: 1340px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .r3-board {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .r3-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 290px) repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    /* Заголовки категорий — фасетные терракотовые карточки */
+    .r3-cat-title {
+      position: relative;
+      background: linear-gradient(148deg, #df6a3f 0%, #bf4622 52%, #822611 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-bottom: 3px solid #631b0b;
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      overflow: hidden;
+      box-shadow: 0 10px 22px -10px rgba(130, 38, 17, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .r3-cat-idx {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fbd479;
+      letter-spacing: 0.05em;
+    }
+
+    .r3-cat-name {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-serif);
+      font-size: clamp(17px, 1.55vw, 22px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.22;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Плитки стоимости вопросов — ступенчатая терракотово-золотая шкала */
+    .r3-cell {
+      position: relative;
+      background-color: var(--surface);
+      border: 1.5px solid rgba(191, 70, 34, 0.24);
+      border-bottom: 3px solid rgba(147, 49, 20, 0.38);
+      border-radius: 16px;
+      height: clamp(78px, 12.6dvh, 112px);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: clamp(26px, 2.7vw, 38px);
+      font-weight: 700;
+      color: #a63b1b;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .r3-cell.tier-1 {
+      background-color: #fdfbf6;
+      color: #a83c1c;
+    }
+
+    .r3-cell.tier-2 {
+      background-color: #fdf6f1;
+      color: #963114;
+      border-color: rgba(191, 70, 34, 0.32);
+    }
+
+    .r3-cell.tier-3 {
+      background-color: #fcece2;
+      color: #84260e;
+      border-color: rgba(191, 70, 34, 0.42);
+      border-bottom-color: #963114;
+    }
+
+    /* Топовый вопрос (400+) — богатая терракотовая карта с золотым номиналом */
+    .r3-cell.tier-4 {
+      background: linear-gradient(155deg, #d75f35 0%, #b33e1c 56%, #80230f 100%);
+      color: #fbd479;
+      border-color: rgba(251, 212, 121, 0.45);
+      border-bottom: 3px solid #5e1809;
+      box-shadow: 0 10px 20px -8px rgba(130, 38, 17, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .r3-cell:active {
+      transform: scale(0.97);
+    }
+
+    .r3-cell.opened {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .r3-cell-team {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+    }
+
+    .r3-cell-team span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .r3-cell-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    /* ==========================================
+       РАУНД 4: EXPLAIN THE WORD (КАРТОЧКА 04 — АМЕТИСТ И ОРХИДЕЯ)
+       ========================================== */
+    .r4-arena {
+      display: grid;
+      grid-template-columns: 1.6fr 0.85fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 1320px;
+      height: min(calc(var(--vh-unit) - 120px), 740px);
+      min-height: 520px;
+      align-items: stretch;
+    }
+
+    .r4-main-card,
+    .r4-side-card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--theme-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      box-shadow: 0 10px 26px -12px rgba(79, 27, 117, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .r4-main-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: var(--active-team-color, var(--theme-base));
+      transition: background-color 180ms var(--ease-out);
+    }
+
+    .r4-main-card {
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .r4-turn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .r4-turn-team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .r4-turn-label {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Скрытое состояние — фирменная аметистовая рубашка Карточки 04 */
+    .r4-word-stage {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(155deg, #a556da 0%, #8138b5 50%, #4f1b75 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      padding: 24px 32px;
+      position: relative;
+      overflow: hidden;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 28px -12px rgba(79, 27, 117, 0.36);
+      transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    /* Открытое слово — чистый контрастный лист в аметистовой рамке */
+    .r4-word-stage.is-live {
+      background: #ffffff;
+      border: 2px solid var(--theme-border);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(126, 54, 179, 0.08);
+    }
+
+    .r4-word-stage.is-live.is-bonus {
+      background: linear-gradient(180deg, #fffdf5 0%, #fff7db 100%);
+      border: 2px solid #d97706;
+      box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.16), 0 10px 26px -14px rgba(217, 119, 6, 0.45);
+    }
+
+    .r4-word-stage.is-complete {
+      background: linear-gradient(180deg, #f3fcf6 0%, #e7f8ed 100%);
+      border: 2px solid rgba(22, 163, 74, 0.45);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .r4-word-stage.is-ended {
+      background: var(--negative-soft);
+      border: 2px solid var(--negative-border);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .r4-bonus-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #b45309;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .r4-word-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    .r4-word-content.is-swapped {
+      animation: wordSwap 170ms var(--ease-out) both;
+    }
+
+    .r4-word-index {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--theme-base);
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .r4-word-role {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--theme-base);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .r4-word-role.is-ended {
+      color: var(--negative);
+    }
+
+    .r4-hero-word {
+      font-family: var(--font-mono);
+      font-size: clamp(42px, 5.5vw, 82px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      line-height: 1.08;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .r4-hero-word.is-long {
+      font-size: clamp(32px, 4.1vw, 60px);
+    }
+
+    .r4-hero-trans {
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 2.3vw, 30px);
+      color: var(--theme-dark);
+      margin-top: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .r4-hero-hints {
+      margin-top: 16px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--theme-dark);
+      line-height: 1.4;
+      max-width: 44rem;
+    }
+
+    .r4-word-hidden-seal {
+      margin-bottom: 14px;
+    }
+
+    .r4-word-hidden-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 2.8vw, 36px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.18;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .r4-word-stage.is-ended .r4-word-hidden-title,
+    .r4-word-stage.is-complete .r4-word-hidden-title {
+      color: var(--text);
+      text-shadow: none;
+    }
+
+    .r4-word-hidden-sub {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 8px;
+      max-width: 34rem;
+      line-height: 1.45;
+    }
+
+    .r4-word-stage.is-ended .r4-word-hidden-sub,
+    .r4-word-stage.is-complete .r4-word-hidden-sub {
+      color: var(--secondary);
+    }
+
+    .r4-templates {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .r4-templates-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--theme-base);
+      margin-bottom: 8px;
+    }
+
+    .r4-templates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 24px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--theme-dark);
+      line-height: 1.4;
+    }
+
+    .r4-templates-grid span {
+      font-weight: 400;
+      color: var(--secondary);
+    }
+
+    .r4-side-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .r4-dial-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      margin: 0 auto;
+    }
+
+    .r4-dial-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .r4-dial-track {
+      fill: none;
+      stroke: var(--theme-tint);
+      stroke-width: 10;
+    }
+
+    .r4-dial-progress {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke: var(--theme-base);
+      transition: stroke-dashoffset 260ms var(--ease-out), stroke 180ms var(--ease-out);
+    }
+
+    .r4-dial-wrap.is-warn .r4-dial-progress {
+      stroke: #d97706;
+    }
+
+    .r4-dial-wrap.is-urgent .r4-dial-progress,
+    .r4-dial-wrap.is-ended .r4-dial-progress {
+      stroke: var(--negative);
+    }
+
+    .r4-dial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .r4-time-num {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--theme-dark);
+      transition: color 180ms var(--ease-out);
+    }
+
+    .r4-dial-wrap.is-urgent .r4-time-num,
+    .r4-dial-wrap.is-ended .r4-time-num {
+      color: var(--negative);
+    }
+
+    .r4-dial-wrap.is-warn .r4-time-num {
+      color: #b45309;
+    }
+
+    .r4-time-state {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .r4-stats-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      background-color: var(--theme-tint);
+      border: 1px solid var(--theme-border);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .r4-stat-box {
+      padding: 4px 10px;
+      text-align: center;
+    }
+
+    .r4-stat-box + .r4-stat-box {
+      border-left: 1px solid var(--theme-border);
+    }
+
+    .r4-stat-lbl {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+
+    .r4-stat-val {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .r4-stat-val.points {
+      color: var(--theme-base);
+    }
+
+    .r4-side-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 16px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .r4-history-list {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .r4-history-empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .r4-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--hairline);
+      gap: 12px;
+    }
+
+    .r4-history-item:last-child {
+      border-bottom: none;
+    }
+
+    .r4-history-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .r4-history-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .r4-history-words {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .r4-history-pts {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--theme-base);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================
+       ПЬЕДЕСТАЛ ПОБЕДИТЕЛЕЙ
+       ========================================== */
+    .podium-wrap {
+      width: 100%;
+      max-width: 960px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .podium-seal {
+      margin-bottom: 12px;
+    }
+
+    .podium-title {
+      font-family: var(--font-serif);
+      font-size: clamp(36px, 4.2vw, 52px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+
+    .podium-dots {
+      display: inline-flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .podium-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .podium-bars {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 32px;
+      padding: 0 24px;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .podium-col {
+      flex: 1;
+      max-width: 272px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .podium-team-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .podium-team-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .podium-team-score {
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .podium-col.is-first .podium-team-score {
+      color: var(--theme-base);
+    }
+
+    .podium-score-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .podium-pillar {
+      position: relative;
+      width: 100%;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .podium-pillar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: var(--team-color, var(--theme-base));
+    }
+
+    .podium-col.is-first .podium-pillar {
+      background: linear-gradient(160deg, #df9328 0%, #b56a12 55%, #7c4408 100%);
+      border-color: rgba(251, 212, 121, 0.55);
+      box-shadow: 0 18px 34px -12px rgba(124, 68, 8, 0.42);
+    }
+
+    .podium-rank {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .podium-col.is-first .podium-rank {
+      color: #fbd479;
+    }
+
+    .podium-place-lbl {
+      position: relative;
+      z-index: 2;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .podium-col.is-first .podium-place-lbl {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* ==========================================
+       ХОРЕОГРАФИЯ ИТОГОВ (3 → 2 → 1 + САЛЮТ)
+       ========================================== */
+    .podium-header-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .podium-wrap.is-animating .podium-header-block {
+      animation: podiumHeadEnter 480ms var(--ease-out) 0ms both;
+    }
+
+    .podium-seal {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .podium-seal::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 212, 121, 0.55) 0%, rgba(217, 155, 56, 0.16) 48%, rgba(217, 155, 56, 0) 72%);
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .podium-wrap.is-animating .podium-seal::after {
+      animation: podiumHaloPulse 1100ms var(--ease-out) 1240ms both;
+    }
+
+    .podium-col-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .podium-winner-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #5e3609;
+      background: linear-gradient(135deg, #fde68a 0%, #fbd479 55%, #f59e0b 100%);
+      border: 1px solid rgba(181, 106, 18, 0.35);
+      box-shadow: 0 6px 16px -6px rgba(181, 106, 18, 0.45);
+    }
+
+    .podium-col.rank-3 {
+      --col-delay: 240ms;
+      --col-dur: 540ms;
+      --meta-delay: 340ms;
+      --pillar-shift: 18px;
+    }
+
+    .podium-col.rank-2 {
+      --col-delay: 580ms;
+      --col-dur: 580ms;
+      --meta-delay: 680ms;
+      --pillar-shift: 22px;
+    }
+
+    .podium-col.is-first {
+      --col-delay: 1020ms;
+      --col-dur: 720ms;
+      --meta-delay: 1120ms;
+      --pillar-shift: 28px;
+    }
+
+    .podium-wrap.is-animating .podium-pillar {
+      animation: podiumPillarRise var(--col-dur, 580ms) var(--ease-out) var(--col-delay, 240ms) both;
+    }
+
+    .podium-wrap.is-animating .podium-col-meta {
+      animation: podiumMetaRise 480ms var(--ease-out) var(--meta-delay, 340ms) both;
+    }
+
+    .podium-wrap.is-animating .podium-winner-tag {
+      animation: podiumWinnerPop 440ms var(--ease-out) 1180ms both;
+    }
+
+    /* Одноразовый золотой блик по столбу 1-го места при посадке */
+    .podium-col.is-first .podium-pillar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        108deg,
+        rgba(255, 255, 255, 0) 20%,
+        rgba(255, 250, 224, 0.42) 48%,
+        rgba(255, 255, 255, 0) 76%
+      );
+      transform: translateX(-140%) skewX(-22deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .podium-wrap.is-animating .podium-col.is-first .podium-pillar::after {
+      animation: podiumGoldSweep 780ms var(--ease-out) 1320ms both;
+    }
+
+    .podium-confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    .podium-audio-unlock {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--theme-border);
+      background-color: var(--surface);
+      color: var(--theme-base);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .podium-audio-unlock[hidden] {
+      display: none;
+    }
+
+    .podium-audio-unlock:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .podium-audio-unlock:hover {
+        background-color: var(--theme-tint);
+      }
+    }
+
+    @keyframes podiumHeadEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes podiumPillarRise {
+      from {
+        opacity: 0;
+        clip-path: inset(100% 0 0 0 round 18px 18px 0 0);
+        transform: translateY(var(--pillar-shift, 20px));
+      }
+      to {
+        opacity: 1;
+        clip-path: inset(0% 0 0 0 round 18px 18px 0 0);
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes podiumMetaRise {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes podiumWinnerPop {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes podiumGoldSweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-140%) skewX(-22deg);
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(240%) skewX(-22deg);
+      }
+    }
+
+    @keyframes podiumHaloPulse {
+      0% {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      35% {
+        opacity: 0.95;
+        transform: scale(1.16);
+      }
+      100% {
+        opacity: 0.35;
+        transform: scale(1.04);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .podium-wrap.is-animating .podium-header-block,
+      .podium-wrap.is-animating .podium-pillar,
+      .podium-wrap.is-animating .podium-col-meta,
+      .podium-wrap.is-animating .podium-winner-tag {
+        animation: podiumReducedFade 220ms var(--ease-out) 0ms both !important;
+      }
+      .podium-wrap.is-animating .podium-seal::after,
+      .podium-wrap.is-animating .podium-col.is-first .podium-pillar::after {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+    }
+
+    @keyframes podiumReducedFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ==========================================
+       МОДАЛЬНЫЕ ОКНА (ТЕМАТИЧЕСКИЕ ПО КАРТОЧКЕ)
+       ========================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--scrim);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+      animation: modalFade 160ms var(--ease-out) both;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      position: relative;
+      background-color: var(--surface);
+      border: 1.5px solid var(--theme-border);
+      border-radius: 22px;
+      max-width: 880px;
+      width: 100%;
+      max-height: calc(var(--vh-unit) - 48px);
+      overflow-y: auto;
+      padding: 0;
+      text-align: left;
+      box-shadow: var(--shadow-modal);
+      animation: modalRise 200ms var(--ease-out) both;
+    }
+
+    @keyframes modalRise {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Тематическая фасетная шапка модального окна */
+    .modal-banner {
+      position: relative;
+      background: linear-gradient(148deg, var(--theme-light) 0%, var(--theme-base) 52%, var(--theme-dark) 100%);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .modal-banner-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .modal-cat {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-head-right {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-points {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--theme-seal-ink);
+      background-color: var(--theme-seal);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(0, 0, 0, 0.18);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .modal-close-btn:active {
+      transform: scale(0.95);
+    }
+
+    .modal-body {
+      padding: 28px 32px 32px;
+    }
+
+    .modal-question {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--text);
+      white-space: pre-line;
+      max-width: 42ch;
+      margin-bottom: 14px;
+    }
+
+    .modal-hint {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--secondary);
+      line-height: 1.5;
+      max-width: 54ch;
+      margin-top: 8px;
+    }
+
+    .modal-answer-slot {
+      margin-top: 24px;
+    }
+
+    .modal-answer-slot:empty {
+      display: none;
+    }
+
+    .modal-answer-box {
+      background-color: var(--positive-soft);
+      border: 1.5px solid var(--positive-border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      animation: modalRise 200ms var(--ease-out) both;
+    }
+
+    .modal-answer-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--positive);
+      margin-bottom: 4px;
+    }
+
+    .modal-answer-text {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 2.7vw, 36px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .modal-photo-card {
+      max-width: 880px;
+      text-align: center;
+    }
+
+    .modal-photo-body {
+      padding: 20px;
+    }
+
+    .modal-photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: calc(var(--vh-unit) * 0.68);
+      border-radius: 14px;
+      overflow: hidden;
+      background-color: var(--theme-tint);
+      border: 1.5px solid var(--theme-border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-photo-frame img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-close-hint {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Раунд 3: модальные окна с постерами (side) и кадрами (frame) */
+    .modal-card.modal-r3-side {
+      max-width: 1080px;
+    }
+
+    .modal-card.modal-r3-frame {
+      max-width: 1120px;
+    }
+
+    .r3-modal-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .modal-card.modal-r3-side .modal-question {
+      font-size: clamp(22px, 2.25vw, 31px);
+      line-height: 1.36;
+      max-width: none;
+    }
+
+    .modal-card.modal-r3-side .modal-answer-text {
+      font-size: clamp(22px, 2.1vw, 30px);
+    }
+
+    .modal-card.modal-r3-frame .modal-body {
+      padding: 20px 26px 24px;
+    }
+
+    .modal-card.modal-r3-frame .modal-question {
+      font-size: clamp(20px, 2vw, 28px);
+      text-align: center;
+      max-width: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-card.modal-r3-frame .modal-answer-slot {
+      margin-top: 16px;
+    }
+
+    .modal-card.modal-r3-frame .modal-answer-box {
+      padding: 14px 20px;
+    }
+
+    .modal-card.modal-r3-frame .modal-answer-text {
+      font-size: clamp(20px, 2.1vw, 30px);
+    }
+
+    .r3-media-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #141210;
+      border: 1.5px solid var(--theme-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(24, 18, 12, 0.22);
+    }
+
+    .r3-media-stage.is-side {
+      max-height: calc(var(--vh-unit) * 0.62);
+      min-height: 280px;
+    }
+
+    .r3-media-stage.is-frame {
+      width: 100%;
+      max-height: calc(var(--vh-unit) * 0.54);
+      min-height: 260px;
+    }
+
+    .r3-media-stage img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: inherit;
+      object-fit: contain;
+    }
+
+    .r3-media-stage img.r3-reveal-flash {
+      animation: r3RevealPop 320ms var(--ease-out) both;
+    }
+
+    @keyframes r3RevealPop {
+      from { opacity: 0.25; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .r3-media-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(20, 18, 16, 0.78);
+      color: #fbd479;
+      border: 1px solid rgba(251, 212, 121, 0.45);
+      backdrop-filter: blur(6px);
+    }
+
+    .r3-media-pill.is-revealed {
+      background: rgba(20, 83, 45, 0.88);
+      color: #dcfce7;
+      border-color: rgba(134, 239, 172, 0.65);
+    }
+
+    @media (max-width: 860px) {
+      .r3-modal-split {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .r3-media-stage.is-side {
+        max-height: calc(var(--vh-unit) * 0.42);
+      }
+    }
+
+    /* Hover только для устройств с мышью (Emil / mobile-native rule) */
+    @media (hover: hover) and (pointer: fine) {
+      .brand:hover {
+        background-color: rgba(26, 24, 21, 0.04);
+      }
+
+      .icon-btn:hover {
+        background-color: var(--raised);
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .lobby-return-btn:hover {
+        background-color: var(--theme-base);
+        border-color: var(--theme-base);
+        color: #ffffff;
+      }
+
+      .round-card:hover {
+        transform: translateY(-10px) rotate(0deg) scale(1.025);
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+
+      .round-card.card-r1:hover {
+        box-shadow: 0 26px 46px -12px rgba(22, 55, 138, 0.52), 0 8px 18px -4px rgba(22, 55, 138, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+
+      .round-card.card-r2:hover {
+        box-shadow: 0 26px 46px -12px rgba(17, 75, 36, 0.52), 0 8px 18px -4px rgba(17, 75, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+
+      .round-card.card-r3:hover {
+        box-shadow: 0 26px 46px -12px rgba(131, 39, 18, 0.52), 0 8px 18px -4px rgba(131, 39, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+
+      .round-card.card-r4:hover {
+        box-shadow: 0 26px 46px -12px rgba(80, 27, 119, 0.52), 0 8px 18px -4px rgba(80, 27, 119, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+
+      .round-card:hover .round-card-seal {
+        transform: scale(1.06) rotate(-4deg);
+      }
+
+      .round-card:hover .round-card-pill {
+        background-color: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.85);
+      }
+
+      .r1-photo-box:hover {
+        border-color: var(--theme-base);
+        box-shadow: 0 14px 28px -10px rgba(21, 54, 135, 0.34);
+      }
+
+      .r1-photo-box:hover img.loaded {
+        transform: scale(1.028);
+      }
+
+      .r1-photo-box:hover .r1-photo-zoom {
+        opacity: 1;
+        background-color: #ffffff;
+        transform: scale(1.05);
+      }
+
+      .mystery-card:not(.opened):hover {
+        transform: translateY(-4px);
+        border-color: rgba(229, 245, 150, 0.55);
+        box-shadow: 0 20px 32px -10px rgba(17, 75, 36, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      }
+
+      .mystery-card:not(.opened):hover .mystery-card-hover-cue {
+        opacity: 1;
+        transform: translateX(3px);
+      }
+
+      .mystery-card:not(.opened):hover .mystery-card-seal {
+        transform: scale(1.07) rotate(-5deg);
+      }
+
+      .mystery-card.opened:hover {
+        border-color: var(--border-strong);
+      }
+
+      .r3-cell:not(.opened):hover {
+        transform: translateY(-3px);
+        border-color: var(--theme-base);
+        border-bottom-color: var(--theme-dark);
+        box-shadow: 0 12px 24px -10px rgba(130, 38, 17, 0.34);
+      }
+
+      .r3-cell.tier-4:not(.opened):hover {
+        border-color: #fbd479;
+        box-shadow: 0 16px 28px -10px rgba(130, 38, 17, 0.52);
+      }
+
+      .r3-cell.opened:hover {
+        border-color: var(--border);
+      }
+
+      .modal-close-btn:hover {
+        background-color: rgba(0, 0, 0, 0.34);
+      }
+    }
+
+    /* ==========================================
+       АДАПТИВНОСТЬ (ПРОЕКТОРЫ, ПЛАНШЕТЫ, МОБИЛЬНЫЕ)
+       ========================================== */
+    @media (max-width: 1080px) {
+      .topbar {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 0 16px;
+        gap: 12px;
+      }
+      .stage,
+      .stage.stage-tight {
+        padding: 16px;
+      }
+      .rounds-preview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .round-card {
+        min-height: 280px;
+      }
+      .r2-grid.cols-4 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        height: auto;
+      }
+      .r3-row {
+        grid-template-columns: minmax(160px, 212px) repeat(4, minmax(0, 1fr));
+      }
+      .r4-arena {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 0;
+      }
+      .r4-word-stage {
+        min-height: 240px;
+      }
+      .r4-history-list {
+        max-height: 220px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        min-height: var(--topbar-h);
+        padding: 8px 12px;
+        grid-template-columns: 1fr;
+      }
+      .scoreboard {
+        grid-column: 1 / -1;
+        order: 3;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .team-pill {
+        flex: 1 1 156px;
+        min-width: 148px;
+        height: 40px;
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .team-left {
+        gap: 6px;
+      }
+      .team-name-wrap {
+        gap: 5px;
+      }
+      .team-name {
+        font-size: 13px;
+      }
+      .turn-caption {
+        font-size: 10px;
+        padding: 1px 5px;
+      }
+      .team-score {
+        font-size: 16px;
+      }
+      .rounds-preview {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .round-card {
+        --card-tilt: 0deg !important;
+        min-height: 248px;
+      }
+      .r2-grid,
+      .r2-grid.cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: auto;
+        min-height: 0;
+      }
+      .round-hero-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .r3-row {
+        grid-template-columns: 1fr;
+      }
+      .r4-templates-grid {
+        grid-template-columns: 1fr;
+      }
+      .lobby-return-btn span:last-child {
+        display: none;
+      }
+      .lobby-return-btn {
+        width: 44px;
+        padding: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="lobby">
+  <header class="topbar">
+    <button
+      type="button"
+      class="brand"
+      onclick="sendAction('SET_SCREEN', { screen: 'lobby' })"
+      title="Вернуться в лобби (4 карточки)"
+    >
+      <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+      <div class="brand-copy">
+        <div class="brand-title" id="gameTitle">English Team Battle</div>
+        <div class="round-badge" id="roundBadge">Лобби · Выбор раунда</div>
+      </div>
+    </button>
+
+    <div class="scoreboard" id="scoreboard" role="region" aria-label="Счёт команд"></div>
+
+    <div class="top-controls">
+      <button
+        type="button"
+        class="icon-btn lobby-return-btn"
+        id="lobbyBtn"
+        hidden
+        title="Вернуться к выбору раунда"
+        aria-label="Вернуться в лобби"
+        onclick="sendAction('SET_SCREEN', { screen: 'lobby' })"
+      ></button>
+      <button
+        type="button"
+        class="icon-btn"
+        id="soundBtn"
+        title="Звук"
+        aria-label="Выключить звук"
+        aria-pressed="true"
+        onclick="toggleLocalSound()"
+      ></button>
+      <button
+        type="button"
+        class="icon-btn"
+        id="fsBtn"
+        title="На весь экран"
+        aria-label="Открыть на весь экран"
+        aria-pressed="false"
+        onclick="toggleFullscreen()"
+      ></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <div id="scoreFloatLayer" class="score-float-layer" aria-hidden="true"></div>
+  <div id="modalRoot"></div>
+  <div id="boardAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/ui-kit.js"></script>
+  <script src="/sounds.js?v=6"></script>
+  <script>
+    const {
+      icon,
+      brandMark,
+      starburstSeal,
+      facetBg,
+      ROUND_THEMES,
+      escapeHtml,
+      cleanLabel,
+      extractFallbackLabel,
+      formatIndex
+    } = window.UIKit;
+
+    document.getElementById("brandMark").innerHTML = brandMark(22);
+
+    let state = null;
+    let ws = null;
+    let wsConnected = false;
+
+    // Кэши инкрементального рендера (обнуляются при смене экрана / структуры)
+    let lastScreen = null;
+    let lastBrandTheme = null;
+    let lastTeamIdsSig = null;
+    let lastActiveTeamId = null;
+    let lastTeamScores = new Map();
+    let lastR1Key = null;
+    let lastR2Sig = null;
+    let lastR3Sig = null;
+    let lastR4Initialized = false;
+    let lastR4WordKey = null;
+    let lastR4WordIndex = null;
+    let lastR4HistorySig = null;
+    let lastPodiumSig = null;
+    let podiumTimers = [];
+    let podiumScoreRafIds = [];
+    let podiumConfettiRaf = null;
+    let podiumConfettiCanvas = null;
+    let lastModalKey = null;
+    let lastModalDismissAction = null;
+    let lastFocusedBeforeModal = null;
+
+    const roundNames = {
+      lobby: "Лобби · 4 раунда",
+      round1: "01 · 4 Pics 1 Word",
+      round2: "02 · Lucky 9 Cards",
+      round3: "03 · Jeopardy Quiz",
+      round4: "04 · Explain the Word",
+      podium: "Итоги игры"
+    };
+
+    function pluralRu(n, one, few, many) {
+      const abs = Math.abs(Number(n) || 0);
+      const mod10 = abs % 10;
+      const mod100 = abs % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+      return many;
+    }
+
+    function formatCountRu(n, one, few, many) {
+      return `${Number(n) || 0} ${pluralRu(n, one, few, many)}`;
+    }
+
+    function formatDisplayTitle(raw) {
+      const str = String(raw || "English Team Battle").trim();
+      if (str && str === str.toUpperCase() && /[A-ZА-ЯЁ]/.test(str)) {
+        return str
+          .toLowerCase()
+          .replace(/(^|\s)([a-zа-яё])/g, (_, sep, ch) => sep + ch.toUpperCase());
+      }
+      return str;
+    }
+
+    function announce(message) {
+      const node = document.getElementById("boardAnnouncer");
+      if (!node || !message) return;
+      node.textContent = "";
+      requestAnimationFrame(() => {
+        node.textContent = message;
+      });
+    }
+
+    function getActiveTeam() {
+      if (!state || !Array.isArray(state.teams) || state.teams.length === 0) return null;
+      return state.teams.find((t) => t.id === state.settings.activeTeamId) || state.teams[0];
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}`);
+
+      ws.onopen = () => {
+        wsConnected = true;
+      };
+
+      ws.onmessage = (msg) => {
+        try {
+          const data = JSON.parse(msg.data);
+          if (data.type === "STATE_UPDATE") {
+            state = data.state;
+            window.soundEngine.enabled = Boolean(state.settings.soundEnabled);
+            window.soundEngine.setCustomSounds(
+              state.settings.customSounds || {},
+              state.settings.customSoundButtons || []
+            );
+            updateTopIcons();
+            render();
+            if (data.event) {
+              handleEvent(data.event);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      ws.onclose = () => {
+        wsConnected = false;
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    setInterval(async () => {
+      if (!wsConnected) {
+        try {
+          const res = await fetch("/api/state");
+          if (res.ok) {
+            state = await res.json();
+            render();
+          }
+        } catch (_) {}
+      }
+    }, 1000);
+
+    async function sendAction(action, payload = {}) {
+      window.soundEngine.init();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action, payload }));
+      } else {
+        try {
+          const res = await fetch("/api/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action, payload })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.state) {
+              state = data.state;
+              render();
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    function handleEvent(ev) {
+      if (ev.stopSound) {
+        window.soundEngine.stop(ev.stopSound);
+      }
+      if (ev.type === "PODIUM_REPLAY") {
+        const stage = document.getElementById("stage");
+        if (stage && state?.settings?.currentScreen === "podium") {
+          lastPodiumSig = null;
+          renderPodium(stage, true);
+        }
+        playPodiumSound();
+      } else if (ev.type === "STOP_SOUND") {
+        if (ev.sound) window.soundEngine.stop(ev.sound);
+        else window.soundEngine.stopAll();
+        hidePodiumAudioUnlock();
+      } else if (ev.type === "SOUND" && (ev.url || ev.sound)) {
+        const target = ev.url || ev.sound;
+        if (target === "podium" || ev.sound === "podium") {
+          playPodiumSound();
+        } else if (ev.sound === "lobbyMusic") {
+          window.soundEngine.play("lobbyMusic", { preview: Boolean(ev.preview) });
+        } else {
+          window.soundEngine.play(target);
+        }
+      } else if (ev.type === "SCORE_CHANGE") {
+        if (ev.sound) window.soundEngine.play(ev.sound);
+        showScoreFloat(ev.teamId, ev.delta);
+        const team = state?.teams?.find((t) => t.id === ev.teamId);
+        if (team) {
+          const sign = ev.delta >= 0 ? `+${ev.delta}` : `${ev.delta}`;
+          announce(`${team.name}: ${sign}, всего ${team.score}`);
+        }
+      }
+    }
+
+    function hidePodiumAudioUnlock() {
+      const btn = document.getElementById("podiumAudioUnlockBtn");
+      if (btn) btn.hidden = true;
+    }
+
+    function playPodiumSound() {
+      if (!window.soundEngine.enabled) return;
+      hidePodiumAudioUnlock();
+      window.soundEngine.play("podium", {
+        onPlayed: () => hidePodiumAudioUnlock(),
+        onBlocked: () => {
+          const btn = document.getElementById("podiumAudioUnlockBtn");
+          if (btn) btn.hidden = false;
+        }
+      });
+    }
+
+    // Разблокируем аудио-контекст при первом клике/нажатии клавиши на экране доски
+    ["pointerdown", "keydown"].forEach((evName) => {
+      window.addEventListener(
+        evName,
+        () => {
+          window.soundEngine.unlock();
+        },
+        { once: true, passive: true }
+      );
+    });
+
+    function showScoreFloat(teamId, delta) {
+      const layer = document.getElementById("scoreFloatLayer");
+      if (!layer) return;
+      const pills = document.querySelectorAll(".team-pill");
+      let targetPill = null;
+      for (const pill of pills) {
+        if (pill.dataset.teamId === String(teamId)) {
+          targetPill = pill;
+          break;
+        }
+      }
+      if (!targetPill) return;
+
+      const rect = targetPill.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+
+      const zoomFactor = (Number(state?.settings?.boardZoom) || 100) / 100;
+      const el = document.createElement("div");
+      el.className = `score-float ${delta >= 0 ? "is-positive" : "is-negative"}`;
+      el.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
+      el.style.left = `${(rect.right - 12) / zoomFactor}px`;
+      el.style.top = `${(rect.bottom + 4) / zoomFactor}px`;
+
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1550);
+    }
+
+    function toggleLocalSound() {
+      window.soundEngine.init();
+      window.soundEngine.enabled = !window.soundEngine.enabled;
+      updateTopIcons();
+      if (window.soundEngine.enabled) window.soundEngine.play("flip");
+    }
+
+    function updateTopIcons() {
+      const lobbyBtn = document.getElementById("lobbyBtn");
+      if (lobbyBtn && !lobbyBtn.innerHTML) {
+        lobbyBtn.innerHTML = `${icon("home", 16)}<span>Лобби</span>`;
+      }
+      const soundBtn = document.getElementById("soundBtn");
+      if (soundBtn) {
+        const enabled = Boolean(window.soundEngine.enabled);
+        soundBtn.innerHTML = icon(enabled ? "volume2" : "volumeX", 18);
+        const label = enabled ? "Выключить звук" : "Включить звук";
+        soundBtn.title = label;
+        soundBtn.setAttribute("aria-label", label);
+        soundBtn.setAttribute("aria-pressed", String(enabled));
+      }
+      const fsBtn = document.getElementById("fsBtn");
+      if (fsBtn) {
+        const isFs = Boolean(document.fullscreenElement);
+        fsBtn.innerHTML = icon(isFs ? "minimize" : "maximize", 18);
+        const label = isFs ? "Выйти из полноэкранного режима" : "Открыть на весь экран";
+        fsBtn.title = label;
+        fsBtn.setAttribute("aria-label", label);
+        fsBtn.setAttribute("aria-pressed", String(isFs));
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", updateTopIcons);
+    updateTopIcons();
+
+    function resetScreenCaches() {
+      lastR1Key = null;
+      lastR2Sig = null;
+      lastR3Sig = null;
+      lastR4Initialized = false;
+      lastR4WordKey = null;
+      lastR4WordIndex = null;
+      lastR4HistorySig = null;
+      lastPodiumSig = null;
+    }
+
+    function renderTopbar(screen, displayTitle) {
+      const zoom = Number(state.settings.boardZoom) || 100;
+      document.documentElement.style.setProperty("--zoom-factor", String(zoom / 100));
+      document.body.style.zoom = `${zoom}%`;
+      document.body.dataset.theme = screen;
+
+      document.getElementById("gameTitle").textContent = displayTitle;
+      document.getElementById("roundBadge").textContent = roundNames[screen] || "";
+
+      if (lastBrandTheme !== screen) {
+        const markEl = document.getElementById("brandMark");
+        if (markEl) {
+          markEl.innerHTML =
+            screen === "lobby" ? brandMark(22) : starburstSeal(screen, 30);
+        }
+        lastBrandTheme = screen;
+      }
+
+      const lobbyBtn = document.getElementById("lobbyBtn");
+      if (lobbyBtn) {
+        lobbyBtn.hidden = screen === "lobby";
+      }
+
+      const sb = document.getElementById("scoreboard");
+      const showTurn = screen !== "podium";
+      sb.classList.toggle("is-hidden", screen === "podium");
+
+      const teams = state.teams || [];
+      const teamIdsSig = teams.map((t) => t.id).join("|");
+
+      if (teamIdsSig !== lastTeamIdsSig) {
+        sb.innerHTML = teams
+          .map(
+            (t) => `
+              <div class="team-pill" data-team-id="${escapeHtml(t.id)}">
+                <div class="team-left">
+                  <span class="team-dot" aria-hidden="true"></span>
+                  <div class="team-name-wrap">
+                    <div class="team-name"></div>
+                    <span class="turn-caption" hidden>Ход</span>
+                  </div>
+                </div>
+                <div class="team-score"></div>
+              </div>
+            `
+          )
+          .join("");
+        lastTeamIdsSig = teamIdsSig;
+        lastTeamScores = new Map(teams.map((t) => [t.id, Number(t.score) || 0]));
+      }
+
+      const pills = sb.querySelectorAll(".team-pill");
+      teams.forEach((t, idx) => {
+        const pill = pills[idx];
+        if (!pill) return;
+
+        const isActive = showTurn && t.id === state.settings.activeTeamId;
+        pill.style.setProperty("--team-color", t.color || "var(--theme-base)");
+        pill.classList.toggle("active", isActive);
+        if (isActive) pill.setAttribute("aria-current", "true");
+        else pill.removeAttribute("aria-current");
+
+        const nameEl = pill.querySelector(".team-name");
+        if (nameEl && nameEl.textContent !== t.name) {
+          nameEl.textContent = t.name;
+        }
+
+        const turnEl = pill.querySelector(".turn-caption");
+        if (turnEl) {
+          turnEl.hidden = !isActive;
+        }
+
+        const scoreVal = Number(t.score) || 0;
+        const scoreEl = pill.querySelector(".team-score");
+        if (scoreEl) {
+          const prevScore = lastTeamScores.get(t.id);
+          if (scoreEl.textContent !== String(scoreVal)) {
+            scoreEl.textContent = String(scoreVal);
+          }
+          if (prevScore !== undefined && prevScore !== scoreVal) {
+            scoreEl.classList.remove("is-updated");
+            void scoreEl.offsetWidth;
+            scoreEl.classList.add("is-updated");
+            setTimeout(() => scoreEl.classList.remove("is-updated"), 260);
+          }
+          lastTeamScores.set(t.id, scoreVal);
+        }
+      });
+
+      const activeTeam = getActiveTeam();
+      if (
+        lastActiveTeamId !== null &&
+        activeTeam &&
+        activeTeam.id !== lastActiveTeamId &&
+        showTurn
+      ) {
+        announce(`Ход команды ${activeTeam.name}`);
+      }
+      lastActiveTeamId = activeTeam ? activeTeam.id : null;
+    }
+
+    function render() {
+      if (!state) return;
+
+      const screen = state.settings.currentScreen || "lobby";
+      const displayTitle = formatDisplayTitle(state.settings.gameTitle);
+
+      renderTopbar(screen, displayTitle);
+
+      const stage = document.getElementById("stage");
+      stage.classList.toggle("stage-tight", screen === "round1" || screen === "round4");
+
+      const isScreenChange = screen !== lastScreen;
+      if (isScreenChange) {
+        if (lastScreen === "podium" && screen !== "podium") {
+          stopPodiumCeremony(true);
+        }
+        stage.innerHTML = "";
+        stage.scrollTop = 0;
+        resetScreenCaches();
+        lastScreen = screen;
+      }
+
+      if (screen === "lobby") renderLobby(stage, displayTitle, isScreenChange);
+      else if (screen === "round1") renderRound1(stage, isScreenChange);
+      else if (screen === "round2") renderRound2(stage, isScreenChange);
+      else if (screen === "round3") renderRound3(stage, isScreenChange);
+      else if (screen === "round4") renderRound4(stage, isScreenChange);
+      else if (screen === "podium") renderPodium(stage, isScreenChange);
+
+      const shouldPlayLobbyMusic =
+        screen === "lobby" &&
+        Boolean(state.settings.lobbyMusicEnabled) &&
+        Boolean(state.settings.soundEnabled);
+      window.soundEngine.syncLobbyMusic(shouldPlayLobbyMusic);
+
+      renderModals();
+    }
+
+    function renderLobby(stage, displayTitle, isScreenChange) {
+      const r1Len = state.round1?.items?.length || 0;
+      const r2Len = state.round2?.cards?.length || 0;
+      const r3Len = state.round3?.categories?.length || 0;
+      const r4Dur = Number(state.settings?.round4Duration) || 60;
+      const subtitle = state.settings.gameSubtitle || "";
+
+      if (isScreenChange || !stage.querySelector(".lobby-wrap")) {
+        const cardDefs = [
+          { key: "round1", cls: "card-r1", countAttr: "r1", variant: 0 },
+          { key: "round2", cls: "card-r2", countAttr: "r2", variant: 1 },
+          { key: "round3", cls: "card-r3", countAttr: "r3", variant: 2 },
+          { key: "round4", cls: "card-r4", countAttr: "r4", variant: 3 }
+        ];
+
+        const cardsHtml = cardDefs
+          .map((def) => {
+            const theme = ROUND_THEMES[def.key];
+            return `
+              <button
+                type="button"
+                class="round-card ${def.cls}"
+                onclick="sendAction('SET_SCREEN', { screen: '${def.key}' })"
+              >
+                ${facetBg(def.variant, true)}
+                <span class="round-card-index">${theme.index}</span>
+                <div class="round-card-seal">${starburstSeal(def.key, 86)}</div>
+                <div class="round-card-copy">
+                  <h3>${escapeHtml(theme.title)}</h3>
+                  <p>${escapeHtml(theme.desc)}</p>
+                </div>
+                <span class="round-card-pill" data-lobby-count="${def.countAttr}"></span>
+              </button>
+            `;
+          })
+          .join("");
+
+        stage.innerHTML = `
+          <div class="lobby-wrap ${isScreenChange ? "stage-enter" : ""}">
+            <div class="lobby-header">
+              <div class="lobby-eyebrow">Командная игра · Уровень A1–A2</div>
+              <h1 class="lobby-title" data-lobby-title></h1>
+              <p class="lobby-sub" data-lobby-sub></p>
+            </div>
+
+            <div class="rounds-preview">${cardsHtml}</div>
+          </div>
+        `;
+      }
+
+      const titleEl = stage.querySelector("[data-lobby-title]");
+      const subEl = stage.querySelector("[data-lobby-sub]");
+      if (titleEl) titleEl.textContent = displayTitle;
+      if (subEl) {
+        subEl.textContent = subtitle;
+        subEl.hidden = !subtitle;
+      }
+
+      const c1 = stage.querySelector('[data-lobby-count="r1"]');
+      const c2 = stage.querySelector('[data-lobby-count="r2"]');
+      const c3 = stage.querySelector('[data-lobby-count="r3"]');
+      const c4 = stage.querySelector('[data-lobby-count="r4"]');
+      if (c1) c1.textContent = formatCountRu(r1Len, "слово", "слова", "слов");
+      if (c2) c2.textContent = formatCountRu(r2Len, "карточка", "карточки", "карточек");
+      if (c3) c3.textContent = formatCountRu(r3Len, "категория", "категории", "категорий");
+      if (c4) c4.textContent = `${r4Dur} сек на ход`;
+    }
+
+    function renderRound1(stage, isScreenChange) {
+      const r1 = state.round1;
+      const item = r1.items[r1.currentIndex];
+      if (!item) {
+        if (lastR1Key !== "empty") {
+          stage.innerHTML = `<div class="stage-empty">В Раунде 1 пока нет слов</div>`;
+          lastR1Key = "empty";
+        }
+        return;
+      }
+
+      const itemKey = `${item.id || r1.currentIndex}|${r1.currentIndex}|${item.word}|${(item.images || []).join(",")}|${(item.fallbacks || []).join(",")}`;
+
+      if (isScreenChange || itemKey !== lastR1Key || !stage.querySelector(".r1-layout")) {
+        const photosHtml = [0, 1, 2, 3]
+          .map((idx) => {
+            const src = item.images[idx] || "";
+            const fb = (item.fallbacks && item.fallbacks[idx]) || "";
+            const clueLabel = extractFallbackLabel(fb, idx);
+            return `
+              <button
+                type="button"
+                class="r1-photo-box"
+                aria-label="Увеличить фото ${idx + 1}: ${escapeHtml(clueLabel)}"
+                onclick="sendAction('R1_ZOOM_IMAGE', { imageIndex: ${idx} })"
+              >
+                <div class="r1-photo-fallback">
+                  ${icon("image", 20)}
+                  <div class="r1-fallback-label">${escapeHtml(clueLabel)}</div>
+                </div>
+                ${
+                  src
+                    ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(clueLabel)}" onload="this.classList.add('loaded'); if(this.previousElementSibling) this.previousElementSibling.style.display='none';" onerror="this.style.display='none'" />`
+                    : ""
+                }
+                <span class="r1-photo-num">${formatIndex(idx)}</span>
+                <span class="r1-photo-zoom" aria-hidden="true">${icon("zoomIn", 16)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const slotsHtml = item.word
+          .split("")
+          .map(() => `<div class="letter-slot"></div>`)
+          .join("");
+
+        stage.innerHTML = `
+          <div class="r1-layout ${isScreenChange ? "stage-enter" : ""}">
+            <div class="round-hero-bar">
+              <div class="round-hero-left">
+                <div class="round-hero-seal">${starburstSeal("round1", 32)}</div>
+                <div>
+                  <div class="round-hero-title">4 Pics 1 Word</div>
+                  <div class="round-hero-sub">Найдите общее английское слово по четырём картинкам</div>
+                </div>
+              </div>
+              <div class="round-hero-pills">
+                <span class="theme-pill">Слово ${formatIndex(r1.currentIndex)} / ${String(r1.items.length).padStart(2, "0")}</span>
+                <span class="theme-pill">+${item.points || 100}</span>
+              </div>
+            </div>
+
+            <div class="r1-photos">${photosHtml}</div>
+
+            <div class="r1-right">
+              <div class="r1-slots" aria-label="Слово из ${item.word.length} букв">${slotsHtml}</div>
+              <div class="r1-meta-bar" data-r1-meta></div>
+            </div>
+          </div>
+        `;
+
+        stage.querySelectorAll(".r1-photo-box img").forEach((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            img.classList.add("loaded");
+            if (img.previousElementSibling) img.previousElementSibling.style.display = "none";
+          }
+        });
+
+        lastR1Key = itemKey;
+      }
+
+      const slotNodes = stage.querySelectorAll(".r1-slots .letter-slot");
+      const revealed = r1.revealedPositions || [];
+      item.word.split("").forEach((_, idx) => {
+        const node = slotNodes[idx];
+        if (!node) return;
+        const isHint = revealed.includes(idx);
+        const nextChar = r1.answerRevealed ? item.word[idx] : isHint ? item.word[idx] : "";
+        const prevChar = node.textContent || "";
+
+        if (prevChar !== nextChar) {
+          node.textContent = nextChar;
+          if (nextChar) {
+            node.classList.remove("slot-reveal");
+            void node.offsetWidth;
+            node.classList.add("slot-reveal");
+          } else {
+            node.classList.remove("slot-reveal");
+          }
+        }
+        node.classList.toggle("correct-word", Boolean(r1.answerRevealed));
+        node.classList.toggle("hint-locked", !r1.answerRevealed && isHint);
+      });
+
+      const metaEl = stage.querySelector("[data-r1-meta]");
+      if (metaEl) {
+        const solvedTeam = state.teams.find((t) => t.id === item.solvedByTeamId);
+        const parts = [
+          `<span class="r1-count-text">${formatCountRu(item.word.length, "буква", "буквы", "букв")}</span>`
+        ];
+        if (r1.answerRevealed && item.translation) {
+          parts.push(`<span class="meta-sep" aria-hidden="true">·</span>`);
+          parts.push(`<span class="r1-solved-trans-inline">${escapeHtml(item.translation)}</span>`);
+        }
+        if (solvedTeam) {
+          parts.push(`<span class="meta-sep" aria-hidden="true">·</span>`);
+          parts.push(`
+            <span class="meta-solved">
+              <span class="team-dot" style="--team-color:${escapeHtml(solvedTeam.color)}" aria-hidden="true"></span>
+              <span>${escapeHtml(solvedTeam.name)}</span>
+            </span>
+          `);
+        }
+        const nextMetaHtml = parts.join("");
+        if (metaEl.innerHTML !== nextMetaHtml) {
+          metaEl.innerHTML = nextMetaHtml;
+        }
+      }
+    }
+
+    function renderRound2(stage, isScreenChange) {
+      const cards = state.round2.cards || [];
+      const sig = cards.map((c) => `${c.id}:${c.number}`).join("|");
+      const openedCount = cards.filter((c) => c.opened).length;
+
+      if (isScreenChange || sig !== lastR2Sig || !stage.querySelector(".r2-grid")) {
+        const colsClass = cards.length > 9 ? "cols-4" : "";
+        const cardsHtml = cards
+          .map(
+            (c, idx) => `
+              <button
+                type="button"
+                class="mystery-card"
+                data-card-id="${escapeHtml(c.id)}"
+                onclick="sendAction('R2_OPEN_CARD', { cardId: '${escapeHtml(c.id)}' })"
+              >
+                ${facetBg(idx, false)}
+                <div class="mystery-card-top">
+                  <span class="mystery-card-meta"></span>
+                  <span class="mystery-card-hover-cue" aria-hidden="true">${icon("arrowRight", 16)}</span>
+                </div>
+                <div class="mystery-card-body">
+                  <div class="card-num">${formatIndex(c.number - 1)}</div>
+                  <div class="mystery-card-seal">${starburstSeal("round2", 44)}</div>
+                  <div class="mystery-card-result"></div>
+                </div>
+              </button>
+            `
+          )
+          .join("");
+
+        stage.innerHTML = `
+          <div class="r2-wrap ${isScreenChange ? "stage-enter" : ""}">
+            <div class="round-hero-bar">
+              <div class="round-hero-left">
+                <div class="round-hero-seal">${starburstSeal("round2", 32)}</div>
+                <div>
+                  <div class="round-hero-title">Lucky 9 Cards</div>
+                  <div class="round-hero-sub">Откройте карточку с вопросом, бонусом или блиц-заданием</div>
+                </div>
+              </div>
+              <div class="round-hero-pills">
+                <span class="theme-pill" data-r2-progress>Открыто ${openedCount} / ${cards.length}</span>
+              </div>
+            </div>
+
+            <div class="r2-grid ${colsClass}">${cardsHtml}</div>
+          </div>
+        `;
+        lastR2Sig = sig;
+      }
+
+      const progressEl = stage.querySelector("[data-r2-progress]");
+      if (progressEl) {
+        const nextText = `Открыто ${openedCount} / ${cards.length}`;
+        if (progressEl.textContent !== nextText) progressEl.textContent = nextText;
+      }
+
+      const cardNodes = stage.querySelectorAll(".mystery-card");
+      cards.forEach((c, idx) => {
+        const node = cardNodes[idx];
+        if (!node) return;
+        const team = state.teams.find((t) => t.id === c.completedByTeamId);
+        const badgeClean = cleanLabel(c.badge) || "Question";
+        const isOpened = Boolean(c.opened);
+
+        node.classList.toggle("opened", isOpened);
+        node.setAttribute(
+          "aria-label",
+          isOpened
+            ? `Карточка ${c.number}, открыта, ${badgeClean}${team ? `, команда ${team.name}` : ""}`
+            : `Открыть карточку ${c.number}`
+        );
+
+        const metaEl = node.querySelector(".mystery-card-meta");
+        if (metaEl) metaEl.textContent = isOpened ? `+${c.points}` : `Карточка`;
+
+        const cueEl = node.querySelector(".mystery-card-hover-cue");
+        if (cueEl) cueEl.hidden = isOpened;
+
+        const resultEl = node.querySelector(".mystery-card-result");
+        if (resultEl) {
+          const nextResultHtml = isOpened
+            ? `
+                <div class="mystery-card-type">${escapeHtml(badgeClean)}</div>
+                ${
+                  team
+                    ? `<div class="mystery-card-team">
+                         <span class="team-dot" style="--team-color:${escapeHtml(team.color)}" aria-hidden="true"></span>
+                         <span>${escapeHtml(team.name)}</span>
+                       </div>`
+                    : `<div class="mystery-card-status">Открыта</div>`
+                }
+              `
+            : "";
+          if (resultEl.innerHTML !== nextResultHtml) {
+            resultEl.innerHTML = nextResultHtml;
+          }
+        }
+      });
+    }
+
+    function renderRound3(stage, isScreenChange) {
+      const cats = state.round3.categories || [];
+      const sig = cats.map((cat) => `${(cat.questions || []).length}`).join("|");
+      const totalQ = cats.reduce((acc, c) => acc + (c.questions || []).length, 0);
+      const openedQ = cats.reduce((acc, c) => acc + (c.questions || []).filter((q) => q.opened).length, 0);
+
+      if (isScreenChange || sig !== lastR3Sig || !stage.querySelector(".r3-board")) {
+        const rowsHtml = cats
+          .map((cat, cIdx) => {
+            const qLen = (cat.questions || []).length || 4;
+            const cellsHtml = (cat.questions || [])
+              .map((_, qIdx) => {
+                const tier = Math.min(4, qIdx + 1);
+                return `
+                  <button
+                    type="button"
+                    class="r3-cell tier-${tier}"
+                    data-cat-idx="${cIdx}"
+                    data-q-idx="${qIdx}"
+                    onclick="sendAction('R3_OPEN_CELL', { catIndex: ${cIdx}, qIndex: ${qIdx} })"
+                  ></button>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="r3-row" style="grid-template-columns: minmax(220px, 290px) repeat(${qLen}, minmax(0, 1fr))">
+                <div class="r3-cat-title">
+                  ${facetBg(cIdx, false)}
+                  <span class="r3-cat-idx">Тема ${formatIndex(cIdx)}</span>
+                  <span class="r3-cat-name" data-r3-cat="${cIdx}"></span>
+                </div>
+                ${cellsHtml}
+              </div>
+            `;
+          })
+          .join("");
+
+        stage.innerHTML = `
+          <div class="r3-wrap ${isScreenChange ? "stage-enter" : ""}">
+            <div class="round-hero-bar">
+              <div class="round-hero-left">
+                <div class="round-hero-seal">${starburstSeal("round3", 32)}</div>
+                <div>
+                  <div class="round-hero-title">Jeopardy Quiz</div>
+                  <div class="round-hero-sub">Выберите тему и вопрос стоимостью от 100 до 400 баллов</div>
+                </div>
+              </div>
+              <div class="round-hero-pills">
+                <span class="theme-pill" data-r3-progress>Сыграно ${openedQ} / ${totalQ}</span>
+              </div>
+            </div>
+
+            <div class="r3-board">${rowsHtml}</div>
+          </div>
+        `;
+        lastR3Sig = sig;
+      }
+
+      const progressEl = stage.querySelector("[data-r3-progress]");
+      if (progressEl) {
+        const nextText = `Сыграно ${openedQ} / ${totalQ}`;
+        if (progressEl.textContent !== nextText) progressEl.textContent = nextText;
+      }
+
+      cats.forEach((cat, cIdx) => {
+        const titleEl = stage.querySelector(`[data-r3-cat="${cIdx}"]`);
+        const catTitleClean = cleanLabel(cat.title) || cat.title;
+        if (titleEl && titleEl.textContent !== catTitleClean) {
+          titleEl.textContent = catTitleClean;
+        }
+
+        (cat.questions || []).forEach((q, qIdx) => {
+          const cell = stage.querySelector(`.r3-cell[data-cat-idx="${cIdx}"][data-q-idx="${qIdx}"]`);
+          if (!cell) return;
+          const team = state.teams.find((t) => t.id === q.wonByTeamId);
+          const isOpened = Boolean(q.opened);
+
+          cell.classList.toggle("opened", isOpened);
+          cell.setAttribute(
+            "aria-label",
+            isOpened
+              ? `${catTitleClean}, ${q.points} баллов, открыт${team ? `, команда ${team.name}` : ""}`
+              : `${catTitleClean}, вопрос за ${q.points} баллов`
+          );
+
+          const nextHtml = isOpened
+            ? team
+              ? `<div>${q.points}</div>
+                 <div class="r3-cell-team">
+                   <span class="team-dot" style="--team-color:${escapeHtml(team.color)}" aria-hidden="true"></span>
+                   <span>${escapeHtml(team.name)}</span>
+                 </div>`
+              : `<div class="r3-cell-done">${icon("check", 16)}<span>${q.points}</span></div>`
+            : `${q.points}`;
+
+          if (cell.innerHTML !== nextHtml) {
+            cell.innerHTML = nextHtml;
+          }
+        });
+      });
+    }
+
+    function renderRound4(stage, isScreenChange) {
+      const r4 = state.round4;
+      const activeTeam = getActiveTeam();
+      const totalDur = Math.max(1, Number(state.settings.round4Duration) || 60);
+      const rem = Math.max(0, Number(r4.timerRemaining) || 0);
+      const mins = String(Math.floor(rem / 60)).padStart(2, "0");
+      const secs = String(rem % 60).padStart(2, "0");
+
+      const radius = 66;
+      const circumference = 2 * Math.PI * radius;
+      const progress = Math.min(1, rem / totalDur);
+      const dashOffset = circumference * (1 - progress);
+
+      if (isScreenChange || !lastR4Initialized || !stage.querySelector(".r4-arena")) {
+        stage.innerHTML = `
+          <div class="r4-arena ${isScreenChange ? "stage-enter" : ""}">
+            <div class="r4-main-card" data-r4-main>
+              <div class="r4-turn-head">
+                <div class="r4-turn-team">
+                  <span class="team-dot" data-r4-team-dot aria-hidden="true"></span>
+                  <span data-r4-team-label></span>
+                </div>
+                <span class="r4-turn-label" data-r4-pts-label></span>
+              </div>
+
+              <div class="r4-word-stage" data-r4-word-stage></div>
+
+              <div class="r4-templates">
+                <div class="r4-templates-title">Фразы-помощники (A1–A2)</div>
+                <div class="r4-templates-grid">
+                  <div>It is a… <span>person / place / thing / food</span></div>
+                  <div>You can see it in… <span>the kitchen / street / school</span></div>
+                  <div>People use it to… <span>eat / travel / study / play</span></div>
+                  <div>It is… <span>big / small / hot / cold / sweet</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="r4-side-card">
+              <div class="r4-side-top">
+                <div class="r4-dial-wrap" data-r4-dial>
+                  <svg class="r4-dial-svg" viewBox="0 0 156 156" aria-hidden="true">
+                    <circle class="r4-dial-track" cx="78" cy="78" r="${radius}"></circle>
+                    <circle
+                      class="r4-dial-progress"
+                      data-r4-progress
+                      cx="78"
+                      cy="78"
+                      r="${radius}"
+                      stroke-dasharray="${circumference.toFixed(2)}"
+                      stroke-dashoffset="${dashOffset.toFixed(2)}"
+                    ></circle>
+                  </svg>
+                  <div class="r4-dial-center">
+                    <div class="r4-time-num" data-r4-time></div>
+                    <div class="r4-time-state" data-r4-time-state></div>
+                  </div>
+                </div>
+
+                <div class="r4-stats-col">
+                  <div class="r4-stat-box">
+                    <div class="r4-stat-lbl">Угадано слов</div>
+                    <div class="r4-stat-val" data-r4-guessed></div>
+                  </div>
+                  <div class="r4-stat-box">
+                    <div class="r4-stat-lbl">Баллов за ход</div>
+                    <div class="r4-stat-val points" data-r4-points></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="r4-side-title">История ходов</div>
+              <div class="r4-history-list" data-r4-history></div>
+            </div>
+          </div>
+        `;
+        lastR4Initialized = true;
+        lastR4WordKey = null;
+        lastR4WordIndex = null;
+        lastR4HistorySig = null;
+      }
+
+      const mainCard = stage.querySelector("[data-r4-main]");
+      const teamColor = activeTeam?.color || "";
+      if (mainCard) {
+        if (teamColor) mainCard.style.setProperty("--active-team-color", teamColor);
+        else mainCard.style.removeProperty("--active-team-color");
+      }
+
+      const teamDot = stage.querySelector("[data-r4-team-dot]");
+      if (teamDot) {
+        if (teamColor) teamDot.style.setProperty("--team-color", teamColor);
+        else teamDot.style.removeProperty("--team-color");
+      }
+
+      const cards = r4.printableCards || [];
+      const wpp = Math.max(1, Number(r4.wordsPerPlayer) || 10);
+      const ppt = Math.max(1, Number(r4.playersPerTeam) || 3);
+      const blockCount = Math.max(1, Math.ceil(cards.length / wpp));
+      const blockIdx = Math.max(0, Math.min(blockCount - 1, Number(r4.currentBlockIndex) || 0));
+      const blockStart = blockIdx * wpp;
+      const blockEnd = Math.min(cards.length, blockStart + wpp);
+      const blockLen = Math.max(1, blockEnd - blockStart);
+      const firstBlockCard = cards[blockStart];
+      const playerNumber =
+        typeof firstBlockCard?.playerNumber === "number"
+          ? firstBlockCard.playerNumber
+          : (blockIdx % ppt) + 1;
+      const blockNumber = blockIdx + 1;
+
+      const wordIdx = typeof r4.currentWordIndex === "number" ? r4.currentWordIndex : blockStart;
+      const currentCard = cards[wordIdx] || null;
+      const posInBlock = Math.max(0, Math.min(blockLen - 1, wordIdx - blockStart));
+      const isTurnDone = Boolean(r4.turnCompleted);
+      const wordVisible = !isTurnDone && Boolean(r4.wordVisible) && Boolean(currentCard);
+      const showTrans = r4.showTranslationOnBoard !== false;
+      const showHints = r4.showHintsOnBoard !== false;
+      const basePts = Number(state.settings.round4PointsPerWord) || 100;
+      const bonusPts = Number(state.settings.round4BonusPoints) || basePts * 2;
+      const currentPts = currentCard
+        ? Number(currentCard.points) || (currentCard.bonus ? bonusPts : basePts)
+        : basePts;
+      const isBonusWord = Boolean(currentCard?.bonus);
+
+      const teamLabel = stage.querySelector("[data-r4-team-label]");
+      const nextTeamText = `${activeTeam?.name || "Команда"} · Игрок ${playerNumber} (Блок ${blockNumber})`;
+      if (teamLabel && teamLabel.textContent !== nextTeamText) {
+        teamLabel.textContent = nextTeamText;
+      }
+
+      const ptsLabel = stage.querySelector("[data-r4-pts-label]");
+      const nextPtsText = wordVisible && isBonusWord
+        ? `★ BONUS +${currentPts}`
+        : `+${basePts} / ★ +${bonusPts} бонус`;
+      if (ptsLabel && ptsLabel.textContent !== nextPtsText) {
+        ptsLabel.textContent = nextPtsText;
+      }
+
+      const dialWrap = stage.querySelector("[data-r4-dial]");
+      if (dialWrap) {
+        dialWrap.classList.toggle("is-urgent", rem > 0 && rem <= 5);
+        dialWrap.classList.toggle("is-warn", rem > 5 && rem <= 15);
+        dialWrap.classList.toggle("is-ended", rem === 0);
+      }
+
+      const progressEl = stage.querySelector("[data-r4-progress]");
+      if (progressEl) {
+        progressEl.setAttribute("stroke-dasharray", circumference.toFixed(2));
+        progressEl.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+      }
+
+      const timeEl = stage.querySelector("[data-r4-time]");
+      const timeStr = `${mins}:${secs}`;
+      if (timeEl && timeEl.textContent !== timeStr) {
+        timeEl.textContent = timeStr;
+      }
+
+      const timerLabel = isTurnDone
+        ? "Смена игрока"
+        : r4.timerRunning
+        ? "Идёт время"
+        : rem === 0
+        ? "Время вышло"
+        : "Пауза";
+      const timeStateEl = stage.querySelector("[data-r4-time-state]");
+      if (timeStateEl && timeStateEl.textContent !== timerLabel) {
+        timeStateEl.textContent = timerLabel;
+      }
+
+      const guessedEl = stage.querySelector("[data-r4-guessed]");
+      const guessedStr = `${r4.currentTurnGuessedCount || 0} / ${blockLen}`;
+      if (guessedEl && guessedEl.textContent !== guessedStr) {
+        guessedEl.textContent = guessedStr;
+      }
+
+      const pointsEl = stage.querySelector("[data-r4-points]");
+      const pointsStr = `+${r4.currentTurnPointsEarned || 0}`;
+      if (pointsEl && pointsEl.textContent !== pointsStr) {
+        pointsEl.textContent = pointsStr;
+      }
+
+      const wordKey = [
+        isTurnDone ? "complete" : wordVisible ? "live" : rem === 0 ? "ended" : "hidden",
+        blockIdx,
+        playerNumber,
+        wordIdx,
+        posInBlock,
+        blockLen,
+        wordVisible ? currentCard.word : "",
+        wordVisible && isBonusWord ? `bonus:${currentPts}` : `pts:${currentPts}`,
+        wordVisible && showTrans ? currentCard.translation || "" : "",
+        wordVisible && showHints ? currentCard.hints || "" : "",
+        !wordVisible && !isTurnDone && rem > 0 ? activeTeam?.name || "" : "",
+        isTurnDone || (!wordVisible && rem === 0) ? `${r4.currentTurnGuessedCount}|${r4.currentTurnPointsEarned}` : ""
+      ].join("|");
+
+      if (wordKey !== lastR4WordKey) {
+        const wordStage = stage.querySelector("[data-r4-word-stage]");
+        if (wordStage) {
+          wordStage.classList.toggle("is-live", wordVisible);
+          wordStage.classList.toggle("is-bonus", wordVisible && isBonusWord);
+          wordStage.classList.toggle("is-complete", isTurnDone);
+          wordStage.classList.toggle("is-ended", !isTurnDone && !wordVisible && rem === 0);
+
+          const isWordSwapped = wordVisible && lastR4WordIndex !== null && lastR4WordIndex !== wordIdx;
+          if (isTurnDone) {
+            const guessedCount = r4.currentTurnGuessedCount || 0;
+            const earnedPts = r4.currentTurnPointsEarned || 0;
+            wordStage.innerHTML = `
+              <div class="r4-word-content">
+                <div class="r4-word-role" style="color:var(--positive)">Все ${blockLen} слов пройдены!</div>
+                <div class="r4-word-hidden-title">Игрок ${playerNumber}: ${guessedCount} из ${blockLen} (+${earnedPts})</div>
+                <div class="r4-word-hidden-sub">Смена участника — к доске выходит следующий игрок</div>
+              </div>
+            `;
+          } else if (wordVisible) {
+            const isLong = String(currentCard.word || "").length >= 12;
+            wordStage.innerHTML = `
+              <div class="r4-word-index">Слово ${String(posInBlock + 1).padStart(2, "0")} / ${String(blockLen).padStart(2, "0")}</div>
+              <div class="r4-word-content ${isWordSwapped ? "is-swapped" : ""}">
+                ${
+                  isBonusWord
+                    ? `<div class="r4-bonus-tag">★ БОНУСНОЕ СЛОВО · +${currentPts}</div>`
+                    : `<div class="r4-word-role">Объясните слово на английском · +${currentPts}</div>`
+                }
+                <div class="r4-hero-word ${isLong ? "is-long" : ""}">${escapeHtml(currentCard.word)}</div>
+                ${
+                  showTrans && currentCard.translation
+                    ? `<div class="r4-hero-trans">${escapeHtml(currentCard.translation)}</div>`
+                    : ""
+                }
+                ${
+                  showHints && currentCard.hints
+                    ? `<div class="r4-hero-hints">Подсказки: ${escapeHtml(currentCard.hints)}</div>`
+                    : ""
+                }
+              </div>
+            `;
+          } else if (rem === 0) {
+            const guessedCount = r4.currentTurnGuessedCount || 0;
+            const earnedPts = r4.currentTurnPointsEarned || 0;
+            wordStage.innerHTML = `
+              <div class="r4-word-content">
+                <div class="r4-word-role is-ended">Время вышло</div>
+                <div class="r4-word-hidden-title">Игрок ${playerNumber}: ${guessedCount} из ${blockLen} (+${earnedPts})</div>
+                <div class="r4-word-hidden-sub">Смена участника — следующий игрок садится спиной к доске</div>
+              </div>
+            `;
+          } else {
+            wordStage.innerHTML = `
+              ${facetBg(3, true)}
+              <div class="r4-word-content">
+                <div class="r4-word-hidden-seal">${starburstSeal("round4", 94)}</div>
+                <div class="r4-word-hidden-title">Блок ${blockNumber} · Игрок ${playerNumber} (${blockLen} слов)</div>
+                <div class="r4-word-hidden-sub">Участник команды «${escapeHtml(activeTeam?.name || "Команда")}» садится спиной к доске — слово откроется со стартом таймера</div>
+              </div>
+            `;
+          }
+        }
+        lastR4WordKey = wordKey;
+        lastR4WordIndex = wordVisible ? wordIdx : null;
+      }
+
+      const historyList = r4.history || [];
+      const historySig = JSON.stringify(historyList);
+      if (historySig !== lastR4HistorySig) {
+        const historyEl = stage.querySelector("[data-r4-history]");
+        if (historyEl) {
+          historyEl.innerHTML =
+            historyList.length === 0
+              ? `<div class="r4-history-empty">Завершённых ходов пока нет</div>`
+              : historyList
+                  .map(
+                    (h) => `
+                  <div class="r4-history-item">
+                    <div class="r4-history-left">
+                      <span class="team-dot" style="--team-color:${escapeHtml(h.teamColor)}" aria-hidden="true"></span>
+                      <div>
+                        <div class="r4-history-name">${escapeHtml(h.teamName)}${h.playerNumber ? ` · Игрок ${h.playerNumber}` : ""}</div>
+                        <div class="r4-history-words">${h.wordsCount} / ${h.totalWords || wpp} слов</div>
+                      </div>
+                    </div>
+                    <div class="r4-history-pts">+${h.points}</div>
+                  </div>
+                `
+                  )
+                  .join("");
+        }
+        lastR4HistorySig = historySig;
+      }
+    }
+
+    function stopPodiumCeremony(stopAudio = false) {
+      podiumTimers.forEach((id) => clearTimeout(id));
+      podiumTimers = [];
+      podiumScoreRafIds.forEach((id) => cancelAnimationFrame(id));
+      podiumScoreRafIds = [];
+      if (podiumConfettiRaf) {
+        cancelAnimationFrame(podiumConfettiRaf);
+        podiumConfettiRaf = null;
+      }
+      if (podiumConfettiCanvas) {
+        podiumConfettiCanvas.remove();
+        podiumConfettiCanvas = null;
+      }
+      if (stopAudio) {
+        window.soundEngine.stop("podium");
+      }
+    }
+
+    function launchPodiumConfetti(winnerColor) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      if (podiumConfettiCanvas) {
+        podiumConfettiCanvas.remove();
+        podiumConfettiCanvas = null;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.className = "podium-confetti-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      podiumConfettiCanvas = canvas;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+
+      const palette = [
+        "#fbd479",
+        "#f59e0b",
+        "#df9328",
+        "#fff3c4",
+        winnerColor || "#2457cb",
+        "#247b40",
+        "#c14824"
+      ];
+
+      const particles = [];
+      const spawnFan = (ox, oy, baseAngle, spread, count, minSpd, maxSpd) => {
+        for (let i = 0; i < count; i++) {
+          const angle = baseAngle + (Math.random() - 0.5) * spread;
+          const speed = minSpd + Math.random() * (maxSpd - minSpd);
+          particles.push({
+            x: ox,
+            y: oy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 8,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.24,
+            tilt: Math.random() * Math.PI,
+            vtilt: 0.08 + Math.random() * 0.12,
+            alpha: 1,
+            life: 0,
+            maxLife: 130 + Math.random() * 75
+          });
+        }
+      };
+
+      // Два веера по бокам + центральный салют над 1-м местом
+      spawnFan(width * 0.14, height * 0.84, -Math.PI * 0.34, 0.52, 28, 10, 18);
+      spawnFan(width * 0.86, height * 0.84, -Math.PI * 0.66, 0.52, 28, 10, 18);
+      spawnFan(width * 0.5, height * 0.42, -Math.PI * 0.5, 1.85, 32, 5, 13);
+
+      function step() {
+        ctx.clearRect(0, 0, width, height);
+        let alive = 0;
+        for (const p of particles) {
+          p.life += 1;
+          if (p.life >= p.maxLife) continue;
+          alive += 1;
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 + 0.28;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.tilt += p.vtilt;
+
+          const fadeStart = p.maxLife * 0.68;
+          p.alpha = p.life > fadeStart ? Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart)) : 1;
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.tilt));
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (alive > 0 && podiumConfettiCanvas === canvas) {
+          podiumConfettiRaf = requestAnimationFrame(step);
+        } else {
+          podiumConfettiRaf = null;
+          if (podiumConfettiCanvas === canvas) {
+            canvas.remove();
+            podiumConfettiCanvas = null;
+          }
+        }
+      }
+
+      podiumConfettiRaf = requestAnimationFrame(step);
+    }
+
+    function animatePodiumScore(el, targetVal, delayMs, durationMs) {
+      if (!el) return;
+      const target = Math.round(Number(targetVal) || 0);
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || target === 0) {
+        el.textContent = String(target);
+        return;
+      }
+      el.textContent = "0";
+      const tid = setTimeout(() => {
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min(1, (now - start) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (t < 1) {
+            const rid = requestAnimationFrame(tick);
+            podiumScoreRafIds.push(rid);
+          } else {
+            el.textContent = String(target);
+          }
+        }
+        const rid = requestAnimationFrame(tick);
+        podiumScoreRafIds.push(rid);
+      }, delayMs);
+      podiumTimers.push(tid);
+    }
+
+    function renderPodium(stage, isScreenChange) {
+      const sorted = [...(state.teams || [])].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const podiumSig = sorted.map((t) => `${t.id}:${t.name}:${t.color}:${t.score}`).join("|");
+
+      if (!isScreenChange && podiumSig === lastPodiumSig && stage.querySelector(".podium-wrap")) {
+        return;
+      }
+
+      stopPodiumCeremony(false);
+
+      const order = [];
+      if (sorted[1]) {
+        order.push({
+          team: sorted[1],
+          rank: "02",
+          rankClass: "rank-2",
+          label: "2 место",
+          height: "192px",
+          isFirst: false,
+          scoreDelay: 680,
+          scoreDur: 640
+        });
+      }
+      if (sorted[0]) {
+        order.push({
+          team: sorted[0],
+          rank: "01",
+          rankClass: "is-first",
+          label: "1 место",
+          height: "256px",
+          isFirst: true,
+          scoreDelay: 1120,
+          scoreDur: 820
+        });
+      }
+      if (sorted[2]) {
+        order.push({
+          team: sorted[2],
+          rank: "03",
+          rankClass: "rank-3",
+          label: "3 место",
+          height: "144px",
+          isFirst: false,
+          scoreDelay: 340,
+          scoreDur: 560
+        });
+      }
+
+      const barsHtml = order
+        .map(
+          (o, idx) => `
+          <div class="podium-col ${o.rankClass}" style="--team-color:${escapeHtml(o.team.color)}">
+            <div class="podium-col-meta">
+              ${o.isFirst ? `<div class="podium-winner-tag">★ Победитель</div>` : ""}
+              <div class="podium-team-head">
+                <span class="team-dot" aria-hidden="true"></span>
+                <div class="podium-team-name">${escapeHtml(o.team.name)}</div>
+              </div>
+              <div class="podium-team-score" data-podium-score-idx="${idx}">${Number(o.team.score) || 0}</div>
+              <div class="podium-score-unit">${pluralRu(o.team.score, "балл", "балла", "баллов")}</div>
+            </div>
+            <div class="podium-pillar" style="height:${o.height}">
+              ${o.isFirst ? facetBg(2, true) : ""}
+              <div class="podium-rank">${o.rank}</div>
+              <div class="podium-place-lbl">${o.label}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      stage.innerHTML = `
+        <div class="podium-wrap ${isScreenChange ? "is-animating" : ""}">
+          <div class="podium-header-block">
+            <div class="podium-seal">${starburstSeal("podium", 84)}</div>
+            <div class="lobby-eyebrow">Финальный результат</div>
+            <h1 class="podium-title">Итоги игры</h1>
+            <div class="podium-dots" aria-hidden="true">
+              <span style="background:#2457cb"></span>
+              <span style="background:#247b40"></span>
+              <span style="background:#c14824"></span>
+              <span style="background:#833ab7"></span>
+            </div>
+          </div>
+          <div class="podium-bars">${barsHtml}</div>
+          <button type="button" id="podiumAudioUnlockBtn" class="podium-audio-unlock" hidden onclick="playPodiumSound()">
+            ${icon("volume2", 16)}<span>Включить звук итогов</span>
+          </button>
+        </div>
+      `;
+
+      if (isScreenChange) {
+        order.forEach((o, idx) => {
+          const scoreEl = stage.querySelector(`[data-podium-score-idx="${idx}"]`);
+          animatePodiumScore(scoreEl, o.team.score, o.scoreDelay, o.scoreDur);
+        });
+        const winnerColor = sorted[0]?.color || "#d99b38";
+        const confettiTimer = setTimeout(() => {
+          if (state?.settings?.currentScreen === "podium") {
+            launchPodiumConfetti(winnerColor);
+          }
+        }, 1240);
+        podiumTimers.push(confettiTimer);
+      }
+
+      lastPodiumSig = podiumSig;
+    }
+
+    function dismissActiveModal() {
+      if (!lastModalDismissAction) return;
+      const { action, payload } = lastModalDismissAction;
+      sendAction(action, payload);
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === e.currentTarget) {
+        dismissActiveModal();
+      }
+    }
+
+    function focusModalElement(root) {
+      const target = root.querySelector(".modal-close-btn") || root.querySelector(".modal-card");
+      if (target) {
+        requestAnimationFrame(() => target.focus());
+      }
+    }
+
+    function renderModals() {
+      const root = document.getElementById("modalRoot");
+      if (!state || !root) return;
+
+      let nextKey = null;
+      let nextType = null;
+      let dismissAction = null;
+
+      if (state.settings.announcement) {
+        nextKey = "announcement";
+        nextType = "announcement";
+        dismissAction = { action: "SHOW_ANNOUNCEMENT", payload: { text: "" } };
+      } else if (state.settings.currentScreen === "round1" && state.round1.zoomedImageIndex !== null) {
+        const item = state.round1.items[state.round1.currentIndex];
+        if (item) {
+          nextKey = `r1_photo:${state.round1.currentIndex}:${state.round1.zoomedImageIndex}`;
+          nextType = "r1_photo";
+          dismissAction = { action: "R1_ZOOM_IMAGE", payload: { imageIndex: null } };
+        }
+      } else if (state.settings.currentScreen === "round2" && state.round2.activeCardId) {
+        const card = state.round2.cards.find((c) => c.id === state.round2.activeCardId);
+        if (card) {
+          nextKey = `r2_card:${card.id}`;
+          nextType = "r2_card";
+        }
+      } else if (state.settings.currentScreen === "round3" && state.round3.activeCell) {
+        const ac = state.round3.activeCell;
+        if (ac.backupIndex !== undefined && ac.backupIndex !== null) {
+          const bq = (state.round3.backupQuestions || [])[ac.backupIndex];
+          if (bq) {
+            nextKey = `r3_backup:${ac.backupIndex}`;
+            nextType = "r3_cell";
+          }
+        } else {
+          const { catIndex, qIndex } = ac;
+          const cat = state.round3.categories[catIndex];
+          const q = cat && cat.questions[qIndex];
+          if (q) {
+            nextKey = `r3_cell:${catIndex}:${qIndex}`;
+            nextType = "r3_cell";
+          }
+        }
+      }
+
+      lastModalDismissAction = dismissAction;
+
+      if (!nextKey) {
+        if (lastModalKey !== null) {
+          root.innerHTML = "";
+          lastModalKey = null;
+          if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+            lastFocusedBeforeModal.focus();
+          }
+          lastFocusedBeforeModal = null;
+        }
+        return;
+      }
+
+      const isNewModal = nextKey !== lastModalKey;
+      if (isNewModal && lastModalKey === null) {
+        lastFocusedBeforeModal = document.activeElement;
+      }
+
+      if (nextType === "announcement") {
+        if (isNewModal) {
+          root.innerHTML = `
+            <div class="modal-backdrop" onclick="handleBackdropClick(event)">
+              <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+                <div class="modal-banner">
+                  ${facetBg(0, false)}
+                  <div class="modal-banner-left">
+                    <span class="modal-cat" id="modalTitle">Объявление ведущего</span>
+                  </div>
+                  <div class="modal-head-right">
+                    <button type="button" class="modal-close-btn" aria-label="Закрыть объявление" onclick="dismissActiveModal()">
+                      ${icon("x", 18)}
+                    </button>
+                  </div>
+                </div>
+                <div class="modal-body">
+                  <div class="modal-question" data-modal-question></div>
+                  <div class="modal-close-hint">Esc или клик по фону, чтобы закрыть</div>
+                </div>
+              </div>
+            </div>
+          `;
+          focusModalElement(root);
+        }
+        const qEl = root.querySelector("[data-modal-question]");
+        if (qEl) qEl.textContent = state.settings.announcement;
+      } else if (nextType === "r1_photo") {
+        const item = state.round1.items[state.round1.currentIndex];
+        const idx = state.round1.zoomedImageIndex;
+        const src = item.images[idx] || "";
+        const fb = (item.fallbacks && item.fallbacks[idx]) || "";
+        const clueLabel = extractFallbackLabel(fb, idx);
+
+        if (isNewModal) {
+          root.innerHTML = `
+            <div class="modal-backdrop" onclick="handleBackdropClick(event)">
+              <div class="modal-card modal-photo-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+                <div class="modal-banner">
+                  ${facetBg(0, false)}
+                  <div class="modal-banner-left">
+                    ${starburstSeal("round1", 40)}
+                    <span class="modal-cat" id="modalTitle">4 Pics 1 Word · Фото ${formatIndex(idx)}</span>
+                  </div>
+                  <div class="modal-head-right">
+                    <button type="button" class="modal-close-btn" aria-label="Закрыть фото" onclick="dismissActiveModal()">
+                      ${icon("x", 18)}
+                    </button>
+                  </div>
+                </div>
+                <div class="modal-photo-body">
+                  <div class="modal-photo-frame">
+                    <div class="r1-photo-fallback">
+                      ${icon("image", 20)}
+                      <div class="r1-fallback-label">${escapeHtml(clueLabel)}</div>
+                    </div>
+                    ${
+                      src
+                        ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(clueLabel)}" onload="if(this.previousElementSibling) this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" />`
+                        : ""
+                    }
+                  </div>
+                  <div class="modal-close-hint">Esc или клик по фону, чтобы закрыть</div>
+                </div>
+              </div>
+            </div>
+          `;
+          const img = root.querySelector(".modal-photo-frame img");
+          if (img && img.complete && img.naturalWidth > 0 && img.previousElementSibling) {
+            img.previousElementSibling.style.display = "none";
+          }
+          focusModalElement(root);
+        }
+      } else if (nextType === "r2_card") {
+        const card = state.round2.cards.find((c) => c.id === state.round2.activeCardId);
+        if (isNewModal) {
+          root.innerHTML = `
+            <div class="modal-backdrop">
+              <div class="modal-card" data-modal-card role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+                <div class="modal-banner">
+                  ${facetBg(1, false)}
+                  <div class="modal-banner-left">
+                    ${starburstSeal("round2", 44)}
+                    <span class="modal-cat" id="modalTitle" data-modal-cat></span>
+                  </div>
+                  <div class="modal-head-right">
+                    <span class="modal-points" data-modal-points></span>
+                  </div>
+                </div>
+                <div class="modal-body">
+                  <div class="modal-question" data-modal-question></div>
+                  <div class="modal-hint" data-modal-hint hidden></div>
+                  <div class="modal-answer-slot" data-modal-answer></div>
+                </div>
+              </div>
+            </div>
+          `;
+          focusModalElement(root);
+        }
+
+        const catEl = root.querySelector("[data-modal-cat]");
+        if (catEl) catEl.textContent = `Карточка ${formatIndex(card.number - 1)} · ${cleanLabel(card.badge) || "Question"}`;
+
+        const ptsEl = root.querySelector("[data-modal-points]");
+        if (ptsEl) ptsEl.textContent = `+${formatCountRu(card.points, "балл", "балла", "баллов")}`;
+
+        const qEl = root.querySelector("[data-modal-question]");
+        if (qEl) qEl.textContent = card.question || "";
+
+        const hintEl = root.querySelector("[data-modal-hint]");
+        if (hintEl) {
+          hintEl.textContent = card.hint || "";
+          hintEl.hidden = !card.hint;
+        }
+
+        const ansEl = root.querySelector("[data-modal-answer]");
+        if (ansEl) {
+          const shouldShow = Boolean(state.round2.showAnswerOnBoard);
+          const hasBox = Boolean(ansEl.querySelector(".modal-answer-box"));
+          if (shouldShow && !hasBox) {
+            ansEl.innerHTML = `
+              <div class="modal-answer-box">
+                <div class="modal-answer-label">Правильный ответ</div>
+                <div class="modal-answer-text">${escapeHtml(card.answer)}</div>
+              </div>
+            `;
+          } else if (shouldShow && hasBox) {
+            const textEl = ansEl.querySelector(".modal-answer-text");
+            if (textEl) textEl.textContent = card.answer || "";
+          } else if (!shouldShow && hasBox) {
+            ansEl.innerHTML = "";
+          }
+        }
+      } else if (nextType === "r3_cell") {
+        const ac = state.round3.activeCell;
+        const isBackup = ac.backupIndex !== undefined && ac.backupIndex !== null;
+        const cat = isBackup ? null : state.round3.categories[ac.catIndex];
+        const q = isBackup
+          ? (state.round3.backupQuestions || [])[ac.backupIndex]
+          : cat && cat.questions[ac.qIndex];
+        const headerTitle = isBackup
+          ? cleanLabel(q?.categoryTitle) || q?.categoryTitle || "Запасной вопрос"
+          : cleanLabel(cat?.title) || cat?.title || "Jeopardy Quiz";
+        const hasMedia = Boolean(q && (q.questionImage || q.answerImage));
+        const mediaLayout = hasMedia
+          ? q.mediaLayout === "frame" || (!q.mediaLayout && String(q.question || "").trim().length <= 80)
+            ? "frame"
+            : "side"
+          : "text";
+
+        if (isNewModal) {
+          const modalSizeClass =
+            mediaLayout === "frame" ? "modal-r3-frame" : mediaLayout === "side" ? "modal-r3-side" : "";
+          const bodyHtml =
+            mediaLayout === "side"
+              ? `
+                <div class="r3-modal-split">
+                  <div>
+                    <div class="modal-question" data-modal-question></div>
+                    <div class="modal-answer-slot" data-modal-answer></div>
+                  </div>
+                  <div class="r3-media-stage is-side" data-r3-media-stage>
+                    <span class="r3-media-pill" data-r3-media-pill></span>
+                    <img data-r3-media-img alt="" />
+                  </div>
+                </div>
+              `
+              : mediaLayout === "frame"
+                ? `
+                  <div class="modal-question" data-modal-question></div>
+                  <div class="r3-media-stage is-frame" data-r3-media-stage>
+                    <span class="r3-media-pill" data-r3-media-pill></span>
+                    <img data-r3-media-img alt="" />
+                  </div>
+                  <div class="modal-answer-slot" data-modal-answer></div>
+                `
+                : `
+                  <div class="modal-question" data-modal-question></div>
+                  <div class="modal-answer-slot" data-modal-answer></div>
+                `;
+
+          root.innerHTML = `
+            <div class="modal-backdrop">
+              <div class="modal-card ${modalSizeClass}" data-modal-card role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+                <div class="modal-banner">
+                  ${facetBg(2, false)}
+                  <div class="modal-banner-left">
+                    ${starburstSeal("round3", 44)}
+                    <span class="modal-cat" id="modalTitle" data-modal-cat></span>
+                  </div>
+                  <div class="modal-head-right">
+                    <span class="modal-points" data-modal-points></span>
+                  </div>
+                </div>
+                <div class="modal-body">${bodyHtml}</div>
+              </div>
+            </div>
+          `;
+          focusModalElement(root);
+        }
+
+        const catEl = root.querySelector("[data-modal-cat]");
+        if (catEl) catEl.textContent = headerTitle;
+
+        const ptsEl = root.querySelector("[data-modal-points]");
+        if (ptsEl) ptsEl.textContent = `+${formatCountRu(q.points, "балл", "балла", "баллов")}`;
+
+        const qEl = root.querySelector("[data-modal-question]");
+        if (qEl) qEl.textContent = q.question || "";
+
+        const shouldShow = Boolean(state.round3.showAnswerOnBoard);
+
+        const imgEl = root.querySelector("[data-r3-media-img]");
+        const pillEl = root.querySelector("[data-r3-media-pill]");
+        if (imgEl && hasMedia) {
+          const showingReveal = Boolean(shouldShow && q.answerImage);
+          const targetSrc = showingReveal ? q.answerImage : q.questionImage || q.answerImage;
+          if (imgEl.dataset.r3Src !== targetSrc) {
+            imgEl.dataset.r3Src = targetSrc;
+            imgEl.src = targetSrc;
+            imgEl.alt = showingReveal ? "Разгадка" : "Изображение вопроса";
+            imgEl.classList.remove("r3-reveal-flash");
+            void imgEl.offsetWidth;
+            imgEl.classList.add("r3-reveal-flash");
+          }
+          if (pillEl) {
+            pillEl.classList.toggle("is-revealed", showingReveal);
+            pillEl.textContent = showingReveal
+              ? mediaLayout === "frame"
+                ? "Кадр разгадки"
+                : "Чёткий постер · Разгадка"
+              : mediaLayout === "frame"
+                ? "Кадр вопроса"
+                : "Размытый постер";
+          }
+        }
+
+        const ansEl = root.querySelector("[data-modal-answer]");
+        if (ansEl) {
+          const hasBox = Boolean(ansEl.querySelector(".modal-answer-box"));
+          if (shouldShow && !hasBox) {
+            ansEl.innerHTML = `
+              <div class="modal-answer-box">
+                <div class="modal-answer-label">Правильный ответ</div>
+                <div class="modal-answer-text">${escapeHtml(q.answer)}</div>
+              </div>
+            `;
+          } else if (shouldShow && hasBox) {
+            const textEl = ansEl.querySelector(".modal-answer-text");
+            if (textEl) textEl.textContent = q.answer || "";
+          } else if (!shouldShow && hasBox) {
+            ansEl.innerHTML = "";
+          }
+        }
+      }
+
+      lastModalKey = nextKey;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!lastModalKey) return;
+
+      if (e.key === "Escape" && lastModalDismissAction) {
+        e.preventDefault();
+        dismissActiveModal();
+        return;
+      }
+
+      if (e.key === "Tab") {
+        const dialog = document.querySelector('#modalRoot [role="dialog"]');
+        if (!dialog) return;
+        const focusables = [...dialog.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        if (focusables.length === 0) {
+          e.preventDefault();
+          dialog.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    connectWS();
+  </script>
+</body>
+</html>

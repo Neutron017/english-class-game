@@ -1,0 +1,9 @@
+{
+  "name": "english-class-game",
+  "version": "1.0.0",
+  "description": "Интерактивная командная игра по английскому языку (A1-A2) с панелью ведущего и экраном интерактивной доски (Zero Dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

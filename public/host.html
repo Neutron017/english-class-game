@@ -1,0 +1,4086 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Панель ведущего — English Team Battle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar: #0f1012;
+      --bg: #141518;
+      --card: #1a1b1f;
+      --raised: #24262c;
+      --raised-hover: #2d3038;
+      --hairline: rgba(244, 241, 232, 0.08);
+      --border: rgba(244, 241, 232, 0.14);
+      --border-strong: rgba(244, 241, 232, 0.24);
+      --text: #f3f1ec;
+      --secondary: #aba8a0;
+      --muted: #84817a;
+
+      /* Активная тематика вкладки (переключается по data-theme) */
+      --accent: #e09b32;
+      --accent-dark: #8c520d;
+      --accent-light: #fbd479;
+      --accent-soft: rgba(224, 155, 50, 0.15);
+      --accent-border: rgba(224, 155, 50, 0.4);
+      --accent-ink: #141415;
+      --accent-grad: linear-gradient(150deg, #df9328, #8c520d);
+
+      /* Индивидуальные цвета 4 карточек */
+      --c-r1: #4d88ff;
+      --c-r2: #3fb866;
+      --c-r3: #eb7144;
+      --c-r4: #b96ced;
+      --c-podium: #e09b32;
+
+      --positive: #4cc38a;
+      --positive-fill: #1d7a4e;
+      --positive-soft: rgba(76, 195, 138, 0.12);
+      --negative: #e5484d;
+      --negative-fill: #a8242b;
+      --negative-soft: rgba(229, 72, 77, 0.12);
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    body[data-theme="round1"] {
+      --accent: #5590ff;
+      --accent-dark: #1942a8;
+      --accent-light: #9fe4ff;
+      --accent-soft: rgba(85, 144, 255, 0.16);
+      --accent-border: rgba(159, 228, 255, 0.38);
+      --accent-ink: #0b1938;
+      --accent-grad: linear-gradient(150deg, #3c75ec, #16378a);
+    }
+
+    body[data-theme="round2"] {
+      --accent: #45bf6c;
+      --accent-dark: #15592b;
+      --accent-light: #e5f596;
+      --accent-soft: rgba(69, 191, 108, 0.16);
+      --accent-border: rgba(229, 245, 150, 0.36);
+      --accent-ink: #0d2b16;
+      --accent-grad: linear-gradient(150deg, #3ba058, #114b24);
+    }
+
+    body[data-theme="round3"] {
+      --accent: #ed774a;
+      --accent-dark: #8e2c14;
+      --accent-light: #fbd479;
+      --accent-soft: rgba(237, 119, 74, 0.16);
+      --accent-border: rgba(251, 212, 121, 0.38);
+      --accent-ink: #2b0f06;
+      --accent-grad: linear-gradient(150deg, #e16c40, #832712);
+    }
+
+    body[data-theme="round4"] {
+      --accent: #be72f0;
+      --accent-dark: #5b2187;
+      --accent-light: #ebb7fc;
+      --accent-soft: rgba(190, 114, 240, 0.16);
+      --accent-border: rgba(235, 183, 252, 0.38);
+      --accent-ink: #210a33;
+      --accent-grad: linear-gradient(150deg, #a758db, #501b77);
+    }
+
+    body[data-theme="podium"] {
+      --accent: #e09b32;
+      --accent-dark: #8c520d;
+      --accent-light: #fbd479;
+      --accent-soft: rgba(224, 155, 50, 0.16);
+      --accent-border: rgba(251, 212, 121, 0.38);
+      --accent-ink: #291604;
+      --accent-grad: linear-gradient(150deg, #df9328, #7c4408);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ui-icon {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ==========================================
+       КОРПУС ПРИЛОЖЕНИЯ (САЙДБАР + РАБОЧАЯ ЗОНА)
+       ========================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background-color: var(--sidebar);
+      border-right: 1px solid var(--hairline);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(237, 237, 237, 0.16) transparent;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: rgba(237, 237, 237, 0.16);
+      border-radius: 3px;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--positive);
+    }
+
+    .status-dot.offline {
+      background-color: var(--negative);
+    }
+
+    /* Переключатель режимов Пульт / Редактор */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background-color: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .mode-btn {
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background-color: transparent;
+      color: var(--secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background-color: var(--raised);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-label {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-row {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 18px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      text-decoration: none;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .nav-row .ui-icon {
+      color: var(--muted);
+    }
+
+    .nav-row:hover {
+      background-color: var(--card);
+      color: var(--text);
+    }
+
+    .nav-row.active {
+      background-color: var(--raised);
+      border-color: var(--hairline);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 3px 0 0 var(--row-accent, var(--accent));
+    }
+
+    .nav-row.active .ui-icon {
+      color: var(--row-accent, var(--text));
+    }
+
+    .nav-row[data-screen="round1"] { --row-accent: var(--c-r1); }
+    .nav-row[data-screen="round2"] { --row-accent: var(--c-r2); }
+    .nav-row[data-screen="round3"] { --row-accent: var(--c-r3); }
+    .nav-row[data-screen="round4"] { --row-accent: var(--c-r4); }
+    .nav-row[data-screen="podium"] { --row-accent: var(--c-podium); }
+
+    .nav-row[data-screen^="round"] .nav-ico {
+      color: var(--row-accent);
+    }
+
+    .card-facets {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .starburst-seal {
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Тематические карточки запуска раундов в обзоре ведущего */
+    .host-round-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .host-round-card.card-r1 { background: linear-gradient(155deg, #3c75ec 0%, #2457cb 50%, #16378a 100%); }
+    .host-round-card.card-r2 { background: linear-gradient(155deg, #3ba058 0%, #247b40 50%, #114b24 100%); }
+    .host-round-card.card-r3 { background: linear-gradient(155deg, #e16c40 0%, #c14824 50%, #832712 100%); }
+    .host-round-card.card-r4 { background: linear-gradient(155deg, #a758db 0%, #833ab7 50%, #501b77 100%); }
+
+    .host-round-card > :not(.card-facets) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .host-round-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .host-round-index {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .host-round-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .host-round-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.45;
+    }
+
+    .host-round-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn.btn-card-solid {
+      background-color: #fdfbf6;
+      border-color: #fdfbf6;
+      color: #161618;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn.btn-card-solid:hover:not(:disabled) {
+      background-color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn.btn-card-glass {
+      background-color: rgba(0, 0, 0, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+    }
+
+    .btn.btn-card-glass:hover:not(:disabled) {
+      background-color: rgba(0, 0, 0, 0.36);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    /* Тематическая плашка заголовка вкладки раунда */
+    .page-header-brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .page-header-seal {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent-grad);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .page-header-seal .starburst-seal {
+      position: relative;
+      z-index: 2;
+    }
+
+    .editor-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .editor-tab.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Блок команд в сайдбаре */
+    .teams-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .team-row {
+      background-color: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 8px 10px;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .team-row.active {
+      background-color: var(--raised);
+      border-color: var(--border);
+      box-shadow: inset 2px 0 0 var(--team-color, var(--accent));
+    }
+
+    .team-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
+    .team-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .team-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background-color: var(--team-color, var(--accent));
+    }
+
+    .team-row-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .turn-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .team-row-score {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .team-row-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 28px;
+      gap: 4px;
+    }
+
+    .micro-btn {
+      height: 26px;
+      border-radius: 6px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      color: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .micro-btn:hover {
+      background-color: var(--raised-hover);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .micro-btn.pos:hover { color: var(--positive); }
+    .micro-btn.neg:hover { color: var(--negative); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sound-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    /* ==========================================
+       КНОПКИ И КОНТРОЛЫ
+       ========================================== */
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background-color: var(--raised);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--raised-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-lg {
+      height: 44px;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background-color: var(--text);
+      border-color: var(--text);
+      color: #141415;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-positive {
+      background-color: var(--positive-fill);
+      border-color: rgba(76, 195, 138, 0.35);
+      color: #f5fbf7;
+    }
+
+    .btn-positive:hover:not(:disabled) {
+      background-color: #228f5b;
+    }
+
+    .btn-negative {
+      background-color: transparent;
+      border-color: rgba(229, 72, 77, 0.35);
+      color: var(--negative);
+    }
+
+    .btn-negative:hover:not(:disabled) {
+      background-color: var(--negative-soft);
+      border-color: rgba(229, 72, 77, 0.6);
+    }
+
+    .btn-danger-fill {
+      background-color: var(--negative-fill);
+      border-color: rgba(229, 72, 77, 0.45);
+      color: #fff5f5;
+    }
+
+    .btn-danger-fill:hover:not(:disabled) {
+      background-color: #bf2b33;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      border-color: var(--hairline);
+      color: var(--secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--card);
+      color: var(--text);
+    }
+
+    /* ==========================================
+       ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+       ========================================== */
+    .main-area {
+      padding: 28px 32px;
+      overflow-y: auto;
+    }
+
+    .workspace {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--secondary);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .panel {
+      background-color: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel-active {
+      border-color: var(--accent-border);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .split-main { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 20px; align-items: start; }
+
+    /* Карточки внутри рабочей зоны */
+    .sub-card {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 140ms var(--ease);
+    }
+
+    .sub-card.is-live {
+      border-color: var(--accent);
+    }
+
+    .sub-card.is-done {
+      opacity: 0.62;
+    }
+
+    .answer-box {
+      background-color: var(--positive-soft);
+      border: 1px solid rgba(76, 195, 138, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--positive);
+      line-height: 1.4;
+    }
+
+    .answer-box strong {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .translation-box {
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: var(--secondary);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .translation-box strong {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .r3-host-media-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 14px;
+    }
+
+    .r3-host-thumb-card {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .r3-host-thumb-card.is-on-board {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .r3-host-thumb-card.is-revealed-on-board {
+      border-color: var(--positive);
+      box-shadow: 0 0 0 1px var(--positive);
+    }
+
+    .r3-host-thumb-card img {
+      width: 100%;
+      height: 148px;
+      object-fit: contain;
+      background-color: #0e0d0c;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .r3-card-thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .r3-card-thumbs img {
+      width: 100%;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background-color: #0e0d0c;
+      display: block;
+    }
+
+    .r3-editor-media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .r3-host-media-pair,
+      .r3-editor-media-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Раунд 1: полоса слов и кликабельные буквы */
+    .word-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .word-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background-color: var(--card);
+      border: 1px solid var(--hairline);
+      color: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .word-chip:hover {
+      background-color: var(--raised);
+      color: var(--text);
+    }
+
+    .word-chip.active {
+      background-color: var(--raised);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .word-chip[draggable="true"] {
+      cursor: grab;
+    }
+
+    .word-chip[draggable="true"]:active {
+      cursor: grabbing;
+    }
+
+    .word-chip.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .word-chip.drag-over {
+      border-color: var(--accent);
+      background-color: rgba(77, 136, 255, 0.18);
+      color: var(--text);
+      box-shadow: 0 0 0 2px rgba(77, 136, 255, 0.35);
+    }
+
+    .word-chip.swap-mode {
+      cursor: pointer;
+      border-style: dashed;
+    }
+
+    .word-chip.swap-selected {
+      border-style: solid;
+      border-color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.18);
+      color: var(--text);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .word-swap-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      background-color: rgba(77, 136, 255, 0.12);
+      border: 1px solid rgba(77, 136, 255, 0.35);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .r4-bonus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .word-chip.is-bonus {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+
+    .word-chip.is-bonus.active {
+      border-color: #fbbf24;
+      background-color: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+
+    .r4-blocks-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .r4-team-blocks-row {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .r4-team-blocks-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .r4-player-btns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .r4-player-btn {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--card);
+      color: var(--secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .r4-player-btn:hover {
+      background-color: var(--raised);
+      color: var(--text);
+    }
+
+    .r4-player-btn.active {
+      border-color: var(--accent);
+      background-color: rgba(168, 85, 247, 0.16);
+      color: var(--text);
+    }
+
+    .r4-player-btn.done {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .r4-player-btn-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .r4-turn-done-box {
+      background-color: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .secret-word-display {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--positive);
+      line-height: 1.2;
+    }
+
+    .secret-word-trans {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--secondary);
+      margin-left: 8px;
+    }
+
+    .board-mirror {
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .board-mirror-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+
+    .letter-reveal-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .letter-key {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background-color: var(--raised);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .letter-key:hover {
+      border-color: var(--accent);
+      background-color: var(--raised-hover);
+    }
+
+    .letter-key.revealed {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .letter-key-idx {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .award-team-btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background-color: var(--raised);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .award-team-btn:hover {
+      background-color: var(--raised-hover);
+      border-color: var(--border-strong);
+    }
+
+    .award-team-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Раунд 4: таймер и сегмент-кнопки */
+    .r4-timer-readout {
+      font-family: var(--font-mono);
+      font-size: 56px;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin: 16px 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: none;
+      background-color: transparent;
+      color: var(--secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background-color: var(--raised);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Редактор */
+    .editor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 14px;
+    }
+
+    .editor-tab {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .editor-tab:hover {
+      background-color: var(--card);
+      color: var(--text);
+    }
+
+    .editor-tab.active {
+      background-color: var(--raised);
+      border-color: var(--hairline);
+      color: var(--text);
+    }
+
+    .sticky-save-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background-color: rgba(20, 20, 21, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      color: var(--secondary);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 100%;
+      transition: border-color 140ms var(--ease);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+      line-height: 1.45;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type="color"] {
+      height: 38px;
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .photo-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .photo-edit-slot {
+      background-color: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-edit-slot img {
+      width: 100%;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 4px;
+      background-color: var(--raised);
+    }
+
+    /* Диалоговое окно (вместо browser prompt) */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-box {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    .dialog-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .dialog-desc {
+      font-size: 13px;
+      color: var(--secondary);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--raised);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      display: inline-flex;
+    }
+
+    @media (max-width: 1040px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .split-main, .grid-2, .grid-3, .grid-4, .photo-edit-grid { grid-template-columns: 1fr; }
+      .main-area { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span id="brandMark"></span>
+          <span>Панель ведущего</span>
+        </div>
+        <div class="conn-status">
+          <span class="status-dot" id="wsDot"></span>
+          <span id="wsText">Онлайн</span>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist">
+        <button class="mode-btn active" id="modeControlBtn" onclick="setHostMode('control')">
+          <span id="icoControl"></span>
+          <span>Пульт</span>
+        </button>
+        <button class="mode-btn" id="modeEditorBtn" onclick="setHostMode('editor')">
+          <span id="icoEditor"></span>
+          <span>Редактор</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Экраны на доске</div>
+        <div class="nav-list" id="screenTabs">
+          <button class="nav-row" data-screen="lobby" onclick="switchScreen('lobby')">
+            <span class="nav-ico" data-ico="home"></span>
+            <span>Лобби</span>
+            <span class="nav-count"></span>
+          </button>
+          <button class="nav-row" data-screen="round1" onclick="switchScreen('round1')">
+            <span class="nav-ico" data-ico="images"></span>
+            <span>1. 4 фото 1 слово</span>
+            <span class="nav-count" id="navCountR1"></span>
+          </button>
+          <button class="nav-row" data-screen="round2" onclick="switchScreen('round2')">
+            <span class="nav-ico" data-ico="cards"></span>
+            <span>2. 9 карточек</span>
+            <span class="nav-count" id="navCountR2"></span>
+          </button>
+          <button class="nav-row" data-screen="round3" onclick="switchScreen('round3')">
+            <span class="nav-ico" data-ico="tile"></span>
+            <span>3. Викторина</span>
+            <span class="nav-count" id="navCountR3"></span>
+          </button>
+          <button class="nav-row" data-screen="round4" onclick="switchScreen('round4')">
+            <span class="nav-ico" data-ico="bubbleDots"></span>
+            <span>4. Объясни слово</span>
+            <span class="nav-count" id="navCountR4"></span>
+          </button>
+          <button class="nav-row" data-screen="podium" onclick="switchScreen('podium')">
+            <span class="nav-ico" data-ico="trophy"></span>
+            <span>Итоги</span>
+            <span class="nav-count"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Команды и счёт</div>
+        <div class="teams-stack" id="teamsBarList"></div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:8px;width:100%" onclick="sendAction('NEXT_TEAM')">
+          <span id="icoNextTeam"></span>
+          <span>Передать ход следующей</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="nav-list">
+          <a href="/board" target="_blank" class="nav-row">
+            <span class="nav-ico" data-ico="monitor"></span>
+            <span>Экран доски</span>
+            <span class="nav-ico" data-ico="externalLink"></span>
+          </a>
+          <a href="/print" target="_blank" class="nav-row">
+            <span class="nav-ico" data-ico="printer"></span>
+            <span>Печать карточек А4</span>
+            <span class="nav-ico" data-ico="externalLink"></span>
+          </a>
+        </div>
+
+        <button class="btn btn-sm" style="width:100%" onclick="openAnnouncementDialog()">
+          <span id="icoMegaphone"></span>
+          <span id="announceBtnLabel">Объявление на доску</span>
+        </button>
+
+        <div class="sound-strip" id="soundStrip">
+          <button class="btn btn-sm btn-ghost" title="Звук: верный ответ" onclick="sendAction('TRIGGER_SOUND', { sound: 'correct' })">Верно</button>
+          <button class="btn btn-sm btn-ghost" title="Звук: ошибка" onclick="sendAction('TRIGGER_SOUND', { sound: 'wrong' })">Ошибка</button>
+          <button class="btn btn-sm btn-ghost" title="Звук: фанфары" onclick="sendAction('TRIGGER_SOUND', { sound: 'fanfare' })">Фанфары</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="main-area">
+      <div class="workspace" id="workspace"></div>
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ОБЪЯВЛЕНИЙ / СЧЁТА / ПОДТВЕРЖДЕНИЙ -->
+  <div class="dialog-backdrop" id="dialogBackdrop" onclick="if(event.target===this) closeDialog()">
+    <div class="dialog-box" id="dialogBox"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/ui-kit.js"></script>
+  <script>
+    const { icon, brandMark, starburstSeal, facetBg, escapeHtml, cleanLabel, formatIndex } = window.UIKit;
+
+    function syncHostTheme(themeKey) {
+      const valid = ["lobby", "round1", "round2", "round3", "round4", "podium"];
+      document.body.dataset.theme = valid.includes(themeKey) ? themeKey : "lobby";
+    }
+
+    function roundHeaderSeal(roundKey, variant = 0) {
+      return `
+        <div class="page-header-seal" aria-hidden="true">
+          ${facetBg(variant, false)}
+          ${starburstSeal(roundKey, 38)}
+        </div>
+      `;
+    }
+
+    // Статические иконки сайдбара
+    document.getElementById("brandMark").innerHTML = brandMark(18);
+    document.getElementById("icoControl").innerHTML = icon("sliders", 14);
+    document.getElementById("icoEditor").innerHTML = icon("edit", 14);
+    document.getElementById("icoNextTeam").innerHTML = icon("skipForward", 14);
+    document.getElementById("icoMegaphone").innerHTML = icon("megaphone", 14);
+    document.querySelectorAll(".nav-ico").forEach((el) => {
+      el.innerHTML = icon(el.dataset.ico, 16);
+    });
+
+    let state = null;
+    let ws = null;
+    let hostMode = "control"; // control | editor
+    let editorTab = "teams"; // teams | round1 | round2 | round3 | round4 | backup
+    let editorDraft = null;
+    let wsConnected = false;
+    let toastTimer = null;
+    let customBtnLabelTimer = null;
+    let r1SwapMode = false;
+    let r1SwapFirstIndex = null;
+    let r1DragFromIndex = null;
+    let r4EditorBlockFilter = 0; // "all" | 0..8
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}`);
+
+      ws.onopen = () => {
+        wsConnected = true;
+        document.getElementById("wsDot").classList.remove("offline");
+        document.getElementById("wsText").textContent = "Онлайн";
+      };
+
+      ws.onmessage = (msg) => {
+        try {
+          const data = JSON.parse(msg.data);
+          if (data.type === "STATE_UPDATE") {
+            state = data.state;
+            if (!editorDraft) {
+              editorDraft = JSON.parse(JSON.stringify(state));
+            }
+            renderSidebar();
+            if (hostMode === "control") {
+              renderControlWorkspace();
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      ws.onclose = () => {
+        wsConnected = false;
+        document.getElementById("wsDot").classList.add("offline");
+        document.getElementById("wsText").textContent = "Офлайн";
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    setInterval(async () => {
+      if (!wsConnected) {
+        try {
+          const res = await fetch("/api/state");
+          if (res.ok) {
+            state = await res.json();
+            if (!editorDraft) editorDraft = JSON.parse(JSON.stringify(state));
+            renderSidebar();
+            if (hostMode === "control") renderControlWorkspace();
+          }
+        } catch (_) {}
+      }
+    }, 1000);
+
+    async function sendAction(action, payload = {}) {
+      try {
+        const res = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.state) {
+            state = data.state;
+            renderSidebar();
+            if (hostMode === "control") renderControlWorkspace();
+          }
+        }
+      } catch (e) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ action, payload }));
+        }
+      }
+    }
+
+    function showToast(msg = "Изменения сохранены и отправлены на доску") {
+      const t = document.getElementById("toast");
+      t.innerHTML = `${icon("check", 15)}<span>${escapeHtml(msg)}</span>`;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function openDialog(html) {
+      document.getElementById("dialogBox").innerHTML = html;
+      document.getElementById("dialogBackdrop").classList.add("open");
+      const firstInput = document.querySelector("#dialogBox input, #dialogBox textarea");
+      if (firstInput) firstInput.focus();
+    }
+
+    function closeDialog() {
+      document.getElementById("dialogBackdrop").classList.remove("open");
+    }
+
+    function openAnnouncementDialog() {
+      const current = state?.settings?.announcement || "";
+      openDialog(`
+        <div class="dialog-title">Объявление на экран доски</div>
+        <div class="dialog-desc">Текст появится поверх текущего экрана доски. Оставьте поле пустым, чтобы убрать объявление.</div>
+        <textarea id="dialogAnnounceInput" placeholder="Например: Перерыв 5 минут или Бонусный вопрос">${escapeHtml(current)}</textarea>
+        <div class="dialog-actions">
+          ${current ? `<button class="btn btn-negative" onclick="submitAnnouncement('')">Убрать с доски</button>` : ""}
+          <button class="btn btn-ghost" onclick="closeDialog()">Отмена</button>
+          <button class="btn btn-primary" onclick="submitAnnouncement(document.getElementById('dialogAnnounceInput').value)">Показать</button>
+        </div>
+      `);
+    }
+
+    function submitAnnouncement(text) {
+      sendAction("SHOW_ANNOUNCEMENT", { text: (text || "").trim() });
+      closeDialog();
+      showToast(text && text.trim() ? "Объявление выведено на доску" : "Объявление убрано с доски");
+    }
+
+    function openScoreDialog(teamId) {
+      const team = (state?.teams || []).find((t) => t.id === teamId);
+      if (!team) return;
+      openDialog(`
+        <div class="dialog-title">Изменить счёт · ${escapeHtml(team.name)}</div>
+        <div class="dialog-desc">Введите точное значение баллов для команды.</div>
+        <input type="number" id="dialogScoreInput" value="${Number(team.score) || 0}" data-team-id="${escapeHtml(team.id)}" onkeydown="if(event.key==='Enter') submitTeamScore(this.dataset.teamId)" />
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" onclick="closeDialog()">Отмена</button>
+          <button class="btn btn-primary" data-team-id="${escapeHtml(team.id)}" onclick="submitTeamScore(this.dataset.teamId)">Сохранить</button>
+        </div>
+      `);
+    }
+
+    function submitTeamScore(teamId) {
+      const val = Number(document.getElementById("dialogScoreInput").value);
+      if (!isNaN(val)) {
+        sendAction("SET_SCORE", { teamId, score: val });
+        showToast("Счёт обновлён");
+      }
+      closeDialog();
+    }
+
+    function switchScreen(screen) {
+      if (screen !== "round1") {
+        r1SwapMode = false;
+        r1SwapFirstIndex = null;
+      }
+      sendAction("SET_SCREEN", { screen });
+      if (hostMode === "editor") {
+        setHostMode("control");
+      }
+    }
+
+    function setHostMode(mode, subTab = null) {
+      hostMode = mode;
+      if (mode === "editor") {
+        r1SwapMode = false;
+        r1SwapFirstIndex = null;
+      }
+      if (subTab) editorTab = subTab;
+      document.getElementById("modeControlBtn").classList.toggle("active", mode === "control");
+      document.getElementById("modeEditorBtn").classList.toggle("active", mode === "editor");
+
+      if (mode === "editor" && state) {
+        editorDraft = JSON.parse(JSON.stringify(state));
+        renderEditorWorkspace();
+      } else {
+        renderControlWorkspace();
+      }
+    }
+
+    function renderSidebar() {
+      if (!state) return;
+
+      document.querySelectorAll("#screenTabs .nav-row").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.screen === state.settings.currentScreen);
+      });
+
+      const r1Solved = state.round1.items.filter((i) => i.solvedByTeamId).length;
+      const r2Opened = state.round2.cards.filter((c) => c.opened).length;
+      const r3Total = state.round3.categories.reduce((acc, c) => acc + (c.questions || []).length, 0);
+      const r3Opened = state.round3.categories.reduce(
+        (acc, c) => acc + (c.questions || []).filter((q) => q.opened).length,
+        0
+      );
+      const rem = state.round4.timerRemaining || 0;
+      const mm = String(Math.floor(rem / 60)).padStart(2, "0");
+      const ss = String(rem % 60).padStart(2, "0");
+
+      document.getElementById("navCountR1").textContent = `${r1Solved}/${state.round1.items.length}`;
+      document.getElementById("navCountR2").textContent = `${r2Opened}/${state.round2.cards.length}`;
+      document.getElementById("navCountR3").textContent = `${r3Opened}/${r3Total}`;
+      document.getElementById("navCountR4").textContent = `${mm}:${ss}`;
+
+      const announceLbl = document.getElementById("announceBtnLabel");
+      if (announceLbl) {
+        announceLbl.textContent = state.settings.announcement ? "Объявление активно" : "Объявление на доску";
+      }
+
+      const soundStrip = document.getElementById("soundStrip");
+      if (soundStrip) {
+        const lobbyMusicOn = Boolean(state.settings.lobbyMusicEnabled);
+        const extraBtns = (state.settings.customSoundButtons || [])
+          .map((b) => `
+            <button class="btn btn-sm btn-ghost" style="padding:0 6px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                    title="${escapeHtml(b.label)}"
+                    onclick="sendAction('TRIGGER_SOUND', { sound: '${escapeHtml(b.id)}' })">
+              ${escapeHtml(b.label || "Звук")}
+            </button>
+          `)
+          .join("");
+        soundStrip.innerHTML = `
+          <button class="btn btn-sm btn-ghost" title="Звук: верный ответ" onclick="sendAction('TRIGGER_SOUND', { sound: 'correct' })">Верно</button>
+          <button class="btn btn-sm btn-ghost" title="Звук: ошибка" onclick="sendAction('TRIGGER_SOUND', { sound: 'wrong' })">Ошибка</button>
+          <button class="btn btn-sm btn-ghost" title="Звук: фанфары" onclick="sendAction('TRIGGER_SOUND', { sound: 'fanfare' })">Фанфары</button>
+          <button class="btn btn-sm btn-ghost" title="Барабанная дробь перед ответом или итогами" onclick="sendAction('TRIGGER_SOUND', { sound: 'drumroll' })">Дробь</button>
+          <button class="btn btn-sm btn-ghost" title="Аплодисменты класса" onclick="sendAction('TRIGGER_SOUND', { sound: 'applause' })">Хлопки</button>
+          <button class="btn btn-sm btn-ghost" title="Грустный тромбон при забавной ошибке" onclick="sendAction('TRIGGER_SOUND', { sound: 'sadTrombone' })">Тромбон</button>
+          <button class="btn btn-sm ${lobbyMusicOn ? "btn-accent" : "btn-ghost"}" style="grid-column: span 2; font-size:12px"
+                  title="Тихая фоновая музыка на экране Лобби"
+                  onclick="sendAction('TOGGLE_LOBBY_MUSIC')">
+            ${icon("music", 13)}<span>${lobbyMusicOn ? "Фон Лобби: Вкл" : "Фон Лобби: Выкл"}</span>
+          </button>
+          <button class="btn btn-sm btn-ghost" title="Остановить все длинные звуки на доске"
+                  onclick="sendAction('STOP_SOUND', {})">
+            ${icon("volumeX", 13)}<span>Стоп</span>
+          </button>
+          ${extraBtns}
+          <button class="btn btn-sm" style="grid-column: 1 / -1; font-size:12px" onclick="setHostMode('editor', 'teams')">+ Добавить / настроить звуки</button>
+        `;
+      }
+
+      const list = document.getElementById("teamsBarList");
+      list.innerHTML = state.teams
+        .map((t) => {
+          const isActive = t.id === state.settings.activeTeamId;
+          return `
+            <div class="team-row ${isActive ? "active" : ""}" style="--team-color:${escapeHtml(t.color)}">
+              <div class="team-row-top" title="Нажмите, чтобы передать ход команде"
+                   onclick="sendAction('SET_ACTIVE_TEAM', { teamId: '${escapeHtml(t.id)}' })">
+                <div class="team-id-wrap">
+                  <span class="team-dot"></span>
+                  <span class="team-row-name">${escapeHtml(t.name)}</span>
+                  ${isActive ? `<span class="turn-tag">Ход</span>` : ""}
+                </div>
+                <span class="team-row-score">${Number(t.score) || 0}</span>
+              </div>
+              <div class="team-row-controls">
+                <button class="micro-btn neg" onclick="sendAction('ADJUST_SCORE', { teamId: '${escapeHtml(t.id)}', delta: -50 })">-50</button>
+                <button class="micro-btn pos" onclick="sendAction('ADJUST_SCORE', { teamId: '${escapeHtml(t.id)}', delta: 50 })">+50</button>
+                <button class="micro-btn pos" onclick="sendAction('ADJUST_SCORE', { teamId: '${escapeHtml(t.id)}', delta: 100 })">+100</button>
+                <button class="micro-btn" title="Ввести точный счёт" data-team-id="${escapeHtml(t.id)}" onclick="openScoreDialog(this.dataset.teamId)">${icon("edit", 12)}</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ========================================================
+    // РЕЖИМ 1: ЖИВОЙ ПУЛЬТ УПРАВЛЕНИЯ
+    // ========================================================
+    function renderControlWorkspace() {
+      if (!state) return;
+      const wsEl = document.getElementById("workspace");
+      const screen = state.settings.currentScreen;
+      syncHostTheme(screen);
+      const activeTeam = state.teams.find((t) => t.id === state.settings.activeTeamId) || state.teams[0];
+
+      if (screen === "lobby" || screen === "podium") {
+        renderLobbyOrPodiumControl(wsEl, screen);
+      } else if (screen === "round1") {
+        renderRound1Control(wsEl, activeTeam);
+      } else if (screen === "round2") {
+        renderRound2Control(wsEl, activeTeam);
+      } else if (screen === "round3") {
+        renderRound3Control(wsEl, activeTeam);
+      } else if (screen === "round4") {
+        renderRound4Control(wsEl, activeTeam);
+      }
+    }
+
+    function renderLobbyOrPodiumControl(wsEl, screen) {
+      const r1Solved = state.round1.items.filter((i) => i.solvedByTeamId).length;
+      const r2Opened = state.round2.cards.filter((c) => c.opened).length;
+      const r3Total = state.round3.categories.reduce((acc, c) => acc + (c.questions || []).length, 0);
+      const r3Opened = state.round3.categories.reduce(
+        (acc, c) => acc + (c.questions || []).filter((q) => q.opened).length,
+        0
+      );
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">${screen === "lobby" ? "Лобби игры" : "Итоги и пьедестал"}</h1>
+            <p class="page-subtitle">
+              ${
+                screen === "lobby"
+                  ? "На экране доски открыт стартовый экран с карточками раундов. Выберите раунд, чтобы начать."
+                  : "На экране доски показан финальный пьедестал команд. Можно вернуться в лобби или сбросить прогресс в редакторе."
+              }
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${
+              screen === "podium"
+                ? `<button class="btn btn-primary" onclick="sendAction('PODIUM_REPLAY')">${icon("play", 14)}<span>Повторить анимацию и звук</span></button>
+                   <button class="btn btn-ghost" title="Остановить музыку итогов" onclick="sendAction('STOP_SOUND', { sound: 'podium' })">${icon("volumeX", 14)}<span>Стоп звук</span></button>
+                   <button class="btn" onclick="switchScreen('lobby')">Вернуться в лобби</button>`
+                : `<button class="btn ${state.settings.lobbyMusicEnabled ? "btn-accent" : "btn-ghost"}" onclick="sendAction('TOGGLE_LOBBY_MUSIC')">${icon("music", 14)}<span>${state.settings.lobbyMusicEnabled ? "Фон Лобби: Вкл" : "Фон Лобби: Выкл"}</span></button>
+                   <button class="btn" onclick="switchScreen('podium')">${icon("trophy", 15)}<span>Показать итоги</span></button>`
+            }
+            <button class="btn btn-ghost" onclick="setHostMode('editor', 'teams')">${icon("edit", 15)}<span>Настроить игру</span></button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="host-round-card card-r1">
+            ${facetBg(0, true)}
+            <div class="host-round-head">
+              <div>
+                <div class="host-round-index">01 · РАУНД 1</div>
+                <div class="host-round-title">4 Pics 1 Word</div>
+                <p class="host-round-desc">Угадывание английских слов по четырём фотографиям. Угадано: ${r1Solved} из ${state.round1.items.length}.</p>
+              </div>
+              ${starburstSeal("round1", 56)}
+            </div>
+            <div class="host-round-actions">
+              <button class="btn btn-card-solid" onclick="switchScreen('round1')">Запустить Раунд 1</button>
+              <button class="btn btn-card-glass" onclick="setHostMode('editor', 'round1')">Редактировать</button>
+            </div>
+          </div>
+
+          <div class="host-round-card card-r2">
+            ${facetBg(1, true)}
+            <div class="host-round-head">
+              <div>
+                <div class="host-round-index">02 · РАУНД 2</div>
+                <div class="host-round-title">Lucky 9 Cards</div>
+                <p class="host-round-desc">Карточки с вопросами, бонусами и блиц-заданиями. Открыто: ${r2Opened} из ${state.round2.cards.length}.</p>
+              </div>
+              ${starburstSeal("round2", 56)}
+            </div>
+            <div class="host-round-actions">
+              <button class="btn btn-card-solid" onclick="switchScreen('round2')">Запустить Раунд 2</button>
+              <button class="btn btn-card-glass" onclick="setHostMode('editor', 'round2')">Редактировать</button>
+            </div>
+          </div>
+
+          <div class="host-round-card card-r3">
+            ${facetBg(2, true)}
+            <div class="host-round-head">
+              <div>
+                <div class="host-round-index">03 · РАУНД 3</div>
+                <div class="host-round-title">Jeopardy Quiz</div>
+                <p class="host-round-desc">Темы и вопросы стоимостью от 100 до 400 баллов. Сыграно: ${r3Opened} из ${r3Total}.</p>
+              </div>
+              ${starburstSeal("round3", 56)}
+            </div>
+            <div class="host-round-actions">
+              <button class="btn btn-card-solid" onclick="switchScreen('round3')">Запустить Раунд 3</button>
+              <button class="btn btn-card-glass" onclick="setHostMode('editor', 'round3')">Редактировать</button>
+            </div>
+          </div>
+
+          <div class="host-round-card card-r4">
+            ${facetBg(3, true)}
+            <div class="host-round-head">
+              <div>
+                <div class="host-round-index">04 · РАУНД 4</div>
+                <div class="host-round-title">Explain the Word</div>
+                <p class="host-round-desc">Слово на доске — команда объясняет его 1 игроку (спиной к доске). Таймер: ${state.settings.round4Duration} сек, +${state.settings.round4PointsPerWord} за слово.</p>
+              </div>
+              ${starburstSeal("round4", 56)}
+            </div>
+            <div class="host-round-actions">
+              <button class="btn btn-card-solid" onclick="switchScreen('round4')">Запустить Раунд 4</button>
+              <button class="btn btn-card-glass" onclick="setHostMode('editor', 'round4')">Слова (${(state.round4.printableCards || []).length})</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatLettersCount(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} буква`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} буквы`;
+      return `${n} букв`;
+    }
+
+    function shuffleR1Words() {
+      if (!state || !state.round1 || state.round1.items.length < 2) return;
+      r1SwapFirstIndex = null;
+      sendAction("R1_SHUFFLE_WORDS");
+      showToast("Слова Раунда 1 перемешаны");
+    }
+
+    function toggleR1SwapMode() {
+      r1SwapMode = !r1SwapMode;
+      r1SwapFirstIndex = null;
+      renderControlWorkspace();
+    }
+
+    function cancelR1SwapSelection() {
+      r1SwapFirstIndex = null;
+      renderControlWorkspace();
+    }
+
+    function onR1WordChipClick(idx) {
+      if (!r1SwapMode) {
+        sendAction("R1_SELECT_WORD", { index: idx });
+        return;
+      }
+      if (r1SwapFirstIndex === null) {
+        r1SwapFirstIndex = idx;
+        renderControlWorkspace();
+        return;
+      }
+      if (r1SwapFirstIndex === idx) {
+        r1SwapFirstIndex = null;
+        renderControlWorkspace();
+        return;
+      }
+      const fromIndex = r1SwapFirstIndex;
+      r1SwapFirstIndex = null;
+      sendAction("R1_REORDER_WORDS", { fromIndex, toIndex: idx, mode: "swap" });
+      showToast(`Слова ${formatIndex(fromIndex)} и ${formatIndex(idx)} поменяны местами`);
+    }
+
+    function onR1DragStart(ev, idx) {
+      r1DragFromIndex = idx;
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", String(idx));
+      if (ev.currentTarget) ev.currentTarget.classList.add("dragging");
+    }
+
+    function onR1DragOver(ev, idx) {
+      if (r1DragFromIndex === null || r1DragFromIndex === idx) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      if (ev.currentTarget) ev.currentTarget.classList.add("drag-over");
+    }
+
+    function onR1DragLeave(ev) {
+      if (ev.currentTarget) ev.currentTarget.classList.remove("drag-over");
+    }
+
+    function onR1Drop(ev, toIdx) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.remove("drag-over");
+      const fromIdx = r1DragFromIndex !== null ? r1DragFromIndex : Number(ev.dataTransfer.getData("text/plain"));
+      r1DragFromIndex = null;
+      if (!Number.isInteger(fromIdx) || fromIdx === toIdx) return;
+      r1SwapFirstIndex = null;
+      sendAction("R1_REORDER_WORDS", { fromIndex: fromIdx, toIndex: toIdx, mode: "swap" });
+      showToast(`Слова ${formatIndex(fromIdx)} и ${formatIndex(toIdx)} поменяны местами`);
+    }
+
+    function onR1DragEnd(ev) {
+      r1DragFromIndex = null;
+      if (ev.currentTarget) ev.currentTarget.classList.remove("dragging");
+      document.querySelectorAll(".word-chip.drag-over").forEach((el) => el.classList.remove("drag-over"));
+    }
+
+    function renderRound1Control(wsEl, activeTeam) {
+      const r1 = state.round1;
+      const item = r1.items[r1.currentIndex];
+      if (r1SwapFirstIndex !== null && r1SwapFirstIndex >= r1.items.length) {
+        r1SwapFirstIndex = null;
+      }
+
+      const wordSelectorHtml = r1.items
+        .map((it, idx) => {
+          const isCur = idx === r1.currentIndex;
+          const isSwapFirst = r1SwapMode && r1SwapFirstIndex === idx;
+          const chipClasses = [
+            "word-chip",
+            isCur ? "active" : "",
+            r1SwapMode ? "swap-mode" : "",
+            isSwapFirst ? "swap-selected" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          const chipTitle = r1SwapMode
+            ? isSwapFirst
+              ? "Нажмите ещё раз, чтобы отменить выбор"
+              : r1SwapFirstIndex === null
+                ? "Нажмите, чтобы выбрать 1-е слово для обмена"
+                : "Нажмите, чтобы поменять местами с выбранным словом"
+            : "Нажмите для выбора слова или перетащите на другое слово, чтобы поменять местами";
+          return `
+            <button class="${chipClasses}"
+                    draggable="true"
+                    title="${chipTitle}"
+                    ondragstart="onR1DragStart(event, ${idx})"
+                    ondragover="onR1DragOver(event, ${idx})"
+                    ondragleave="onR1DragLeave(event)"
+                    ondrop="onR1Drop(event, ${idx})"
+                    ondragend="onR1DragEnd(event)"
+                    onclick="onR1WordChipClick(${idx})">
+              <span>${formatIndex(idx)}</span>
+              <span>${escapeHtml(it.word)}</span>
+              ${it.solvedByTeamId ? `<span style="color:var(--positive)">${icon("check", 12)}</span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      if (!item) {
+        wsEl.innerHTML = `<div class="panel"><div class="panel-title">В Раунде 1 пока нет слов. Добавьте их в редакторе.</div></div>`;
+        return;
+      }
+
+      const swapBannerHtml = r1SwapMode
+        ? `
+          <div class="word-swap-banner">
+            <span>
+              ${
+                r1SwapFirstIndex === null
+                  ? "Режим обмена: нажмите на первое слово, затем на второе — они поменяются местами (также можно перетаскивать слова мышкой)."
+                  : `Выбрано слово <strong>${formatIndex(r1SwapFirstIndex)} ${escapeHtml(r1.items[r1SwapFirstIndex]?.word || "")}</strong> — нажмите на второе слово, чтобы поменять их местами.`
+              }
+            </span>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              ${
+                r1SwapFirstIndex !== null
+                  ? `<button class="btn btn-sm btn-ghost" onclick="cancelR1SwapSelection()">Отмена выбора</button>`
+                  : ""
+              }
+              <button class="btn btn-sm btn-primary" onclick="toggleR1SwapMode()">Готово</button>
+            </div>
+          </div>
+        `
+        : "";
+
+      const letterKeysHtml = item.word
+        .split("")
+        .map((ch, idx) => {
+          const isRevealed = (r1.revealedPositions || []).includes(idx);
+          return `
+            <button class="letter-key ${isRevealed ? "revealed" : ""}"
+                    title="Открыть букву №${idx + 1} на доске как подсказку"
+                    onclick="sendAction('R1_HINT_OPEN_LETTER', { slotIndex: ${idx} })">
+              <span class="letter-key-idx">${idx + 1}</span>
+              <span>${escapeHtml(ch)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const hasNextWord = r1.currentIndex < r1.items.length - 1;
+      const pts = item.points ?? 100;
+      const solvedTeam = item.solvedByTeamId
+        ? state.teams.find((t) => t.id === item.solvedByTeamId) || { name: "Команда" }
+        : null;
+
+      const awardTeamsHtml = state.teams
+        .map(
+          (t) => `
+          <button class="award-team-btn" ${solvedTeam ? "disabled" : ""}
+                  onclick="sendAction('R1_AWARD_WORD', { teamId: '${escapeHtml(t.id)}', points: ${pts}, nextTeam: true, autoNextWord: true })">
+            <span style="display:inline-flex;align-items:center;gap:10px">
+              <span class="team-dot" style="background-color:${escapeHtml(t.color)}"></span>
+              <span>Засчитать: ${escapeHtml(t.name)}</span>
+            </span>
+            <span style="font-family:var(--font-mono);color:var(--positive);font-size:13px">+${pts}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div class="page-header-brand">
+            ${roundHeaderSeal("round1", 0)}
+            <div>
+              <h1 class="page-title">Раунд 1 · 4 Pics 1 Word</h1>
+              <p class="page-subtitle">На доске только 4 фото и количество букв. У команды 1 минута устно: неверно — ход переходит на тех же фото; верно — баллы и переход к следующим 4 фото и следующей команде.</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn-ghost" onclick="shuffleR1Words()" ${r1.items.length < 2 ? "disabled" : ""} title="Случайно перемешать порядок слов">
+              ${icon("shuffle", 14)}<span>Перемешать</span>
+            </button>
+            <button class="btn ${r1SwapMode ? "btn-primary" : "btn-ghost"}" onclick="toggleR1SwapMode()" ${r1.items.length < 2 ? "disabled" : ""} title="Поменять два слова местами">
+              ${icon("arrowLeftRight", 14)}<span>${r1SwapMode ? "Готово" : "Поменять местами"}</span>
+            </button>
+            <button class="btn btn-ghost" onclick="setHostMode('editor', 'round1')">${icon("edit", 14)}<span>Редактировать слова</span></button>
+          </div>
+        </div>
+
+        ${swapBannerHtml}
+        <div class="word-strip">${wordSelectorHtml}</div>
+
+        <div class="split-main">
+          <div class="panel panel-active" style="margin-bottom:0">
+            <div class="step-badge">Слово ${formatIndex(r1.currentIndex)} из ${String(r1.items.length).padStart(2, "0")} · ${formatLettersCount(item.word.length)} · +${pts} баллов</div>
+            <div class="secret-word-display">
+              ${escapeHtml(item.word)}<span class="secret-word-trans">(${escapeHtml(item.translation)})</span>
+            </div>
+            ${
+              item.hint
+                ? `<div style="font-size:13px;color:var(--secondary);margin-top:8px">Подсказка ведущему: ${escapeHtml(item.hint)}</div>`
+                : ""
+            }
+
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--hairline)">
+              <div style="font-size:12px;color:var(--secondary);margin-bottom:8px">Если нужна подсказка — нажмите на букву, чтобы открыть её на доске</div>
+              <div class="letter-reveal-row">${letterKeysHtml}</div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--hairline)">
+                <button class="btn btn-sm" ${r1.answerRevealed ? "disabled" : ""} onclick="sendAction('R1_HINT_OPEN_LETTER', {})">${icon("lightbulb", 14)}<span>Открыть 1 букву</span></button>
+                <button class="btn btn-sm ${r1.answerRevealed ? "btn-positive" : "btn-primary"}" ${r1.answerRevealed ? "disabled" : ""} onclick="sendAction('R1_REVEAL_ANSWER')">
+                  ${icon(r1.answerRevealed ? "check" : "eye", 14)}<span>${r1.answerRevealed ? "Ответ показан на доске" : "Показать ответ на доске"}</span>
+                </button>
+                <button class="btn btn-sm btn-ghost" onclick="sendAction('R1_SELECT_WORD', { index: ${r1.currentIndex} })">${icon("rotateCcw", 14)}<span>Скрыть подсказки</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0">
+            <div class="step-badge">Ход команды (1 минута устно)</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+              <span class="team-dot" style="width:10px;height:10px;background-color:${escapeHtml(activeTeam?.color || "#d99b38")}"></span>
+              <span class="panel-title">Сейчас отвечает: ${escapeHtml(activeTeam?.name || "Команда")}</span>
+            </div>
+
+            ${
+              solvedTeam
+                ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background-color:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);font-size:13px;color:var(--positive)">
+                     Это слово уже засчитано команде <strong>${escapeHtml(solvedTeam.name)}</strong>. Повторное начисление отключено.
+                   </div>`
+                : ""
+            }
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+              <button class="btn btn-positive" style="width:100%;height:50px;font-size:15px" ${solvedTeam ? "disabled" : ""}
+                      onclick="sendAction('R1_AWARD_WORD', { teamId: '${escapeHtml(activeTeam?.id || "")}', points: ${pts}, nextTeam: true, autoNextWord: true })">
+                ${icon("check", 17)}
+                <span>${solvedTeam ? "Уже засчитано" : `Верно! (+${pts})${hasNextWord ? " → след. фото и команда" : " · финиш"}`}</span>
+              </button>
+
+              <button class="btn btn-negative" style="width:100%;height:44px;font-size:14px"
+                      onclick="sendAction('R1_WRONG_NEXT_TEAM')">
+                ${icon("x", 16)}
+                <span>Неверно → отвечает след. команда (те же фото)</span>
+              </button>
+            </div>
+
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding-top:14px;border-top:1px solid var(--hairline)">Или засчитать конкретной команде:</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${awardTeamsHtml}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--hairline)">
+              <button class="btn btn-sm" ${r1.currentIndex <= 0 ? "disabled" : ""} onclick="sendAction('R1_SELECT_WORD', { index: ${r1.currentIndex - 1} })">
+                ${icon("arrowLeft", 14)}<span>Предыдущие 4 фото</span>
+              </button>
+              <button class="btn btn-sm btn-primary" ${!hasNextWord ? "disabled" : ""} onclick="sendAction('R1_SELECT_WORD', { index: ${r1.currentIndex + 1} })">
+                <span>Следующие 4 фото</span>${icon("arrowRight", 14)}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRound2Control(wsEl, activeTeam) {
+      const r2 = state.round2;
+      const activeCard = r2.cards.find((c) => c.id === r2.activeCardId);
+
+      const activeDockHtml = activeCard
+        ? `
+          <div class="panel panel-active">
+            <div class="panel-head">
+              <div>
+                <div class="step-badge">Открыто на доске · Карточка ${formatIndex(activeCard.number - 1)} · ${escapeHtml(cleanLabel(activeCard.badge) || "Question")} (+${activeCard.points})</div>
+                <div style="font-size:17px;font-weight:500;color:var(--text);white-space:pre-line;line-height:1.4">${escapeHtml(activeCard.question)}</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" onclick="sendAction('R2_CLOSE_MODAL')">${icon("x", 14)}<span>Закрыть</span></button>
+            </div>
+
+            ${activeCard.hint ? `<div style="font-size:13px;color:var(--secondary);margin-bottom:12px">${escapeHtml(activeCard.hint)}</div>` : ""}
+
+            <div class="answer-box" style="margin-bottom:16px">
+              Правильный ответ: <strong>${escapeHtml(activeCard.answer)}</strong>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <button class="btn ${r2.showAnswerOnBoard ? "btn-accent" : "btn-primary"}" onclick="sendAction('R2_TOGGLE_ANSWER')">
+                ${icon(r2.showAnswerOnBoard ? "eyeOff" : "eye", 15)}
+                <span>${r2.showAnswerOnBoard ? "Скрыть ответ на доске" : "Показать ответ на доске"}</span>
+              </button>
+
+              ${state.teams
+                .map(
+                  (t) => `
+                  <button class="btn" onclick="sendAction('R2_COMPLETE_CARD', { cardId: '${escapeHtml(activeCard.id)}', teamId: '${escapeHtml(t.id)}', awardPoints: true, nextTeam: true })">
+                    <span class="team-dot" style="background-color:${escapeHtml(t.color)}"></span>
+                    <span>${escapeHtml(t.name)} (+${activeCard.points})</span>
+                  </button>
+                `
+                )
+                .join("")}
+
+              <button class="btn btn-negative" onclick="sendAction('R2_COMPLETE_CARD', { cardId: '${escapeHtml(activeCard.id)}', awardPoints: false, nextTeam: true })">
+                Никто не ответил (0)
+              </button>
+            </div>
+          </div>
+        `
+        : "";
+
+      const gridHtml = r2.cards
+        .map((c) => {
+          const isCur = c.id === r2.activeCardId;
+          const team = state.teams.find((t) => t.id === c.completedByTeamId);
+          return `
+            <div class="sub-card ${isCur ? "is-live" : ""} ${c.opened && !isCur ? "is-done" : ""}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-family:var(--font-mono);font-size:13px;color:var(--text)">${formatIndex(c.number - 1)} · ${escapeHtml(cleanLabel(c.badge) || "Question")}</span>
+                  <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">+${c.points}</span>
+                </div>
+                <div style="font-size:13px;color:var(--text);line-height:1.45;margin-bottom:10px;white-space:pre-line">${escapeHtml(c.question)}</div>
+                <div class="answer-box">Ответ: <strong>${escapeHtml(c.answer)}</strong></div>
+              </div>
+              <div>
+                ${
+                  team
+                    ? `<div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--secondary);margin-bottom:8px">
+                         <span class="team-dot" style="background-color:${escapeHtml(team.color)}"></span>
+                         <span>Выиграли: ${escapeHtml(team.name)}</span>
+                       </div>`
+                    : ""
+                }
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm ${isCur ? "btn-accent" : ""}" style="flex:1" onclick="sendAction('R2_OPEN_CARD', { cardId: '${escapeHtml(c.id)}' })">
+                    ${isCur ? "Открыта на доске" : "Открыть на доске"}
+                  </button>
+                  ${
+                    c.opened
+                      ? `<button class="btn btn-sm btn-ghost" title="Сбросить карточку" onclick="sendAction('R2_RESET_CARD', { cardId: '${escapeHtml(c.id)}' })">${icon("rotateCcw", 13)}</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div class="page-header-brand">
+            ${roundHeaderSeal("round2", 1)}
+            <div>
+              <h1 class="page-title">Раунд 2 · Lucky 9 Cards</h1>
+              <p class="page-subtitle">Ведущий видит содержимое всех карточек заранее. Нажмите на карточку, чтобы открыть её на доске.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="sendAction('R2_SHUFFLE_CARDS')">${icon("shuffle", 14)}<span>Перемешать</span></button>
+            <button class="btn btn-ghost" onclick="setHostMode('editor', 'round2')">${icon("edit", 14)}<span>Редактировать</span></button>
+          </div>
+        </div>
+
+        ${activeDockHtml}
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <span class="panel-title">Сетка карточек (${r2.cards.length})</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">Открыто ${r2.cards.filter((c) => c.opened).length} из ${r2.cards.length}</span>
+          </div>
+          <div class="grid-3">${gridHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderRound3Control(wsEl, activeTeam) {
+      const r3 = state.round3;
+      let activeQuestionBox = "";
+
+      if (r3.activeCell) {
+        const ac = r3.activeCell;
+        const isBackup = ac.backupIndex !== undefined && ac.backupIndex !== null;
+        const cat = isBackup ? null : r3.categories[ac.catIndex];
+        const q = isBackup
+          ? (r3.backupQuestions || [])[ac.backupIndex]
+          : cat && cat.questions[ac.qIndex];
+        if (q) {
+          const titleLabel = isBackup
+            ? cleanLabel(q.categoryTitle) || q.categoryTitle || "Запасной вопрос"
+            : cleanLabel(cat.title) || cat.title;
+          const hasMedia = Boolean(q.questionImage || q.answerImage);
+          const awardBasePayload = isBackup
+            ? `backupIndex: ${ac.backupIndex}`
+            : `catIndex: ${ac.catIndex}, qIndex: ${ac.qIndex}`;
+          const mediaPreviewHtml = hasMedia
+            ? `
+              <div class="r3-host-media-pair">
+                <div class="r3-host-thumb-card ${!r3.showAnswerOnBoard ? "is-on-board" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+                    <span style="color:var(--secondary)">Изображение вопроса</span>
+                    <span style="font-family:var(--font-mono);font-size:11px;color:${!r3.showAnswerOnBoard ? "var(--accent)" : "var(--muted)"}">${!r3.showAnswerOnBoard ? "На доске сейчас" : "Скрыто"}</span>
+                  </div>
+                  ${q.questionImage ? `<img src="${escapeHtml(q.questionImage)}" alt="Вопрос" />` : `<div style="height:148px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">Нет фото</div>`}
+                </div>
+                <div class="r3-host-thumb-card ${r3.showAnswerOnBoard ? "is-revealed-on-board" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+                    <span style="color:var(--secondary)">Изображение разгадки</span>
+                    <span style="font-family:var(--font-mono);font-size:11px;color:${r3.showAnswerOnBoard ? "var(--positive)" : "var(--muted)"}">${r3.showAnswerOnBoard ? "На доске сейчас" : "Откроется с ответом"}</span>
+                  </div>
+                  ${q.answerImage ? `<img src="${escapeHtml(q.answerImage)}" alt="Разгадка" />` : `<div style="height:148px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">Нет фото разгадки</div>`}
+                </div>
+              </div>
+            `
+            : "";
+
+          activeQuestionBox = `
+            <div class="panel panel-active">
+              <div class="panel-head">
+                <div>
+                  <div class="step-badge">Открыто на доске · ${escapeHtml(titleLabel)} · ${q.points} баллов</div>
+                  <div style="font-size:17px;font-weight:500;color:var(--text);white-space:pre-line;line-height:1.4">${escapeHtml(q.question)}</div>
+                </div>
+                <button class="btn btn-sm btn-ghost" onclick="sendAction('R3_CLOSE_CELL')">${icon("x", 14)}<span>Закрыть</span></button>
+              </div>
+
+              ${
+                q.translation
+                  ? `<div class="translation-box"><strong>Перевод (только ведущему):</strong> ${escapeHtml(q.translation)}</div>`
+                  : ""
+              }
+
+              ${mediaPreviewHtml}
+
+              <div class="answer-box" style="margin-bottom:16px">
+                Правильный ответ: <strong>${escapeHtml(q.answer)}</strong>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button class="btn ${r3.showAnswerOnBoard ? "btn-accent" : "btn-primary"}" onclick="sendAction('R3_TOGGLE_ANSWER')">
+                  ${icon(r3.showAnswerOnBoard ? "eyeOff" : "eye", 15)}
+                  <span>${
+                    r3.showAnswerOnBoard
+                      ? hasMedia
+                        ? "Скрыть ответ и разгадку"
+                        : "Скрыть ответ на доске"
+                      : hasMedia
+                        ? "Показать ответ и разгадку на доске"
+                        : "Показать ответ на доске"
+                  }</span>
+                </button>
+
+                ${state.teams
+                  .map(
+                    (t) => `
+                    <button class="btn" onclick="sendAction('R3_AWARD_CELL', { ${awardBasePayload}, teamId: '${escapeHtml(t.id)}', awardPoints: true, nextTeam: true })">
+                      <span class="team-dot" style="background-color:${escapeHtml(t.color)}"></span>
+                      <span>${escapeHtml(t.name)} (+${q.points})</span>
+                    </button>
+                  `
+                  )
+                  .join("")}
+
+                <button class="btn btn-negative" onclick="sendAction('R3_AWARD_CELL', { ${awardBasePayload}, awardPoints: false, nextTeam: true })">
+                  Никто не ответил (0)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const catsHtml = r3.categories
+        .map((cat, cIdx) => {
+          const qsHtml = (cat.questions || [])
+            .map((q, qIdx) => {
+              const isCur =
+                r3.activeCell &&
+                r3.activeCell.backupIndex === undefined &&
+                r3.activeCell.catIndex === cIdx &&
+                r3.activeCell.qIndex === qIdx;
+              const team = state.teams.find((t) => t.id === q.wonByTeamId);
+              const thumbsHtml =
+                q.questionImage || q.answerImage
+                  ? `
+                    <div class="r3-card-thumbs">
+                      ${q.questionImage ? `<img src="${escapeHtml(q.questionImage)}" title="Изображение вопроса" alt="Вопрос" />` : `<div></div>`}
+                      ${q.answerImage ? `<img src="${escapeHtml(q.answerImage)}" title="Изображение разгадки" alt="Разгадка" />` : `<div></div>`}
+                    </div>
+                  `
+                  : "";
+              return `
+                <div class="sub-card ${isCur ? "is-live" : ""} ${q.opened && !isCur ? "is-done" : ""}">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                      <span style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--accent)">${q.points}</span>
+                      ${
+                        team
+                          ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary)">
+                               <span class="team-dot" style="background-color:${escapeHtml(team.color)}"></span>
+                               ${escapeHtml(team.name)}
+                             </span>`
+                          : ""
+                      }
+                    </div>
+                    ${thumbsHtml}
+                    <div style="font-size:13px;color:var(--text);line-height:1.4;margin-bottom:6px;white-space:pre-line">${escapeHtml(q.question)}</div>
+                    ${
+                      q.translation
+                        ? `<div class="translation-box" style="font-size:11.5px;padding:6px 8px">${escapeHtml(q.translation)}</div>`
+                        : ""
+                    }
+                    <div class="answer-box">Ответ: <strong>${escapeHtml(q.answer)}</strong></div>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-sm ${isCur ? "btn-accent" : ""}" style="flex:1" onclick="sendAction('R3_OPEN_CELL', { catIndex: ${cIdx}, qIndex: ${qIdx} })">
+                      ${isCur ? "На доске" : "Открыть"}
+                    </button>
+                    ${
+                      q.opened
+                        ? `<button class="btn btn-sm btn-ghost" title="Сбросить вопрос" onclick="sendAction('R3_RESET_CELL', { catIndex: ${cIdx}, qIndex: ${qIdx} })">${icon("rotateCcw", 13)}</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">${escapeHtml(cleanLabel(cat.title) || cat.title)}</span>
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">${formatQuestionsCount((cat.questions || []).length)}</span>
+              </div>
+              <div class="grid-4">${qsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const backupList = r3.backupQuestions || [];
+      const backupHtml =
+        backupList.length > 0
+          ? `
+            <div class="panel" style="margin-bottom:0">
+              <div class="panel-head">
+                <span class="panel-title">Запасные вопросы (не отображаются в сетке 4×4)</span>
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">${formatQuestionsCount(backupList.length)}</span>
+              </div>
+              <div class="grid-2">
+                ${backupList
+                  .map((bq, bIdx) => {
+                    const isCur = r3.activeCell && r3.activeCell.backupIndex === bIdx;
+                    const team = state.teams.find((t) => t.id === bq.wonByTeamId);
+                    return `
+                      <div class="sub-card ${isCur ? "is-live" : ""} ${bq.opened && !isCur ? "is-done" : ""}">
+                        <div>
+                          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
+                            <span style="font-size:12px;font-weight:500;color:var(--secondary)">${escapeHtml(bq.categoryTitle || "Запасной вопрос")}</span>
+                            <span style="font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--accent)">${bq.points}</span>
+                          </div>
+                          ${
+                            team
+                              ? `<div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary);margin-bottom:6px">
+                                   <span class="team-dot" style="background-color:${escapeHtml(team.color)}"></span>
+                                   ${escapeHtml(team.name)}
+                                 </div>`
+                              : ""
+                          }
+                          <div style="font-size:13px;color:var(--text);line-height:1.4;margin-bottom:6px;white-space:pre-line">${escapeHtml(bq.question)}</div>
+                          ${
+                            bq.translation
+                              ? `<div class="translation-box" style="font-size:11.5px;padding:6px 8px">${escapeHtml(bq.translation)}</div>`
+                              : ""
+                          }
+                          <div class="answer-box">Ответ: <strong>${escapeHtml(bq.answer)}</strong></div>
+                        </div>
+                        <div style="display:flex;gap:6px">
+                          <button class="btn btn-sm ${isCur ? "btn-accent" : ""}" style="flex:1" onclick="sendAction('R3_OPEN_CELL', { backupIndex: ${bIdx} })">
+                            ${isCur ? "На доске" : "Открыть на доске"}
+                          </button>
+                          ${
+                            bq.opened
+                              ? `<button class="btn btn-sm btn-ghost" title="Сбросить вопрос" onclick="sendAction('R3_RESET_CELL', { backupIndex: ${bIdx} })">${icon("rotateCcw", 13)}</button>`
+                              : ""
+                          }
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `
+          : "";
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div class="page-header-brand">
+            ${roundHeaderSeal("round3", 2)}
+            <div>
+              <h1 class="page-title">Раунд 3 · Jeopardy Quiz</h1>
+              <p class="page-subtitle">Показывайте игрокам английский текст и фото вопроса; перевод и ключ держите у себя, а фото разгадки открывайте после ответа</p>
+            </div>
+          </div>
+          <button class="btn btn-ghost" onclick="setHostMode('editor', 'round3')">${icon("edit", 14)}<span>Редактировать вопросы</span></button>
+        </div>
+
+        ${activeQuestionBox}
+        ${catsHtml}
+        ${backupHtml}
+      `;
+    }
+
+    function formatQuestionsCount(n) {
+      const num = Math.abs(Number(n) || 0);
+      const mod10 = num % 10;
+      const mod100 = num % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${num} вопрос`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${num} вопроса`;
+      return `${num} вопросов`;
+    }
+
+    function getR4HostBlockInfo(r4, blockIdx) {
+      const cards = r4.printableCards || [];
+      const wpp = Math.max(1, Number(r4.wordsPerPlayer) || 10);
+      const ppt = Math.max(1, Number(r4.playersPerTeam) || 3);
+      const blockCount = Math.max(1, Math.ceil(cards.length / wpp));
+      const safeBlock = Math.max(0, Math.min(blockCount - 1, Number(blockIdx) || 0));
+      const start = safeBlock * wpp;
+      const end = Math.min(cards.length, start + wpp);
+      const firstCard = cards[start];
+      const teamIndex =
+        typeof firstCard?.teamIndex === "number" ? firstCard.teamIndex : Math.floor(safeBlock / ppt);
+      const playerNumber =
+        typeof firstCard?.playerNumber === "number" ? firstCard.playerNumber : (safeBlock % ppt) + 1;
+      const team =
+        state.teams && state.teams.length > 0 ? state.teams[teamIndex % state.teams.length] : null;
+      return {
+        blockIndex: safeBlock,
+        blockNumber: safeBlock + 1,
+        start,
+        end,
+        count: Math.max(0, end - start),
+        teamIndex,
+        playerNumber,
+        team
+      };
+    }
+
+    function getR4HostNextBlockIdx(r4, fromBlockIdx) {
+      const cards = r4.printableCards || [];
+      const wpp = Math.max(1, Number(r4.wordsPerPlayer) || 10);
+      const blockCount = Math.max(1, Math.ceil(cards.length / wpp));
+      if (blockCount <= 1) return 0;
+      const completed = new Set(r4.completedBlocks || []);
+      for (let offset = 1; offset <= blockCount; offset++) {
+        const cand = (fromBlockIdx + offset) % blockCount;
+        if (!completed.has(cand)) return cand;
+      }
+      return (fromBlockIdx + 1) % blockCount;
+    }
+
+    function renderRound4Control(wsEl, activeTeam) {
+      const r4 = state.round4;
+      const ptsPerWord = Number(state.settings.round4PointsPerWord) || 100;
+      const bonusPts = Number(state.settings.round4BonusPoints) || ptsPerWord * 2;
+      const dur = Number(state.settings.round4Duration) || 60;
+      const rem = r4.timerRemaining;
+      const mins = String(Math.floor(rem / 60)).padStart(2, "0");
+      const secs = String(rem % 60).padStart(2, "0");
+
+      const cards = r4.printableCards || [];
+      const wpp = Math.max(1, Number(r4.wordsPerPlayer) || 10);
+      const ppt = Math.max(1, Number(r4.playersPerTeam) || 3);
+      const blockCount = Math.max(1, Math.ceil(cards.length / wpp));
+      const blockInfo = getR4HostBlockInfo(r4, r4.currentBlockIndex || 0);
+      const blockCards = cards.slice(blockInfo.start, blockInfo.end);
+      const wordIdx = typeof r4.currentWordIndex === "number" ? r4.currentWordIndex : blockInfo.start;
+      const currentCard = cards[wordIdx] || null;
+      const posInBlock = Math.max(0, Math.min(Math.max(0, blockCards.length - 1), wordIdx - blockInfo.start));
+      const currentCardPts = currentCard
+        ? Number(currentCard.points) || (currentCard.bonus ? bonusPts : ptsPerWord)
+        : ptsPerWord;
+      const isCurrentBonus = Boolean(currentCard?.bonus);
+
+      const wordVisible = Boolean(r4.wordVisible);
+      const isTurnDone = Boolean(r4.turnCompleted);
+      const usedSet = new Set(r4.usedWordIndices || []);
+      const completedSet = new Set(r4.completedBlocks || []);
+      const blockUsedCount = blockCards.reduce(
+        (acc, _, relIdx) => acc + (usedSet.has(blockInfo.start + relIdx) ? 1 : 0),
+        0
+      );
+      const blockRemaining = Math.max(0, blockCards.length - blockUsedCount);
+      const isLastWordInBlock = blockRemaining <= 1 && !isTurnDone;
+
+      const showTrans = r4.showTranslationOnBoard !== false;
+      const showHints = r4.showHintsOnBoard !== false;
+
+      const nextBlockIdx = getR4HostNextBlockIdx(r4, blockInfo.blockIndex);
+      const nextBlockInfo = getR4HostBlockInfo(r4, nextBlockIdx);
+      const nextSwitchLabel =
+        nextBlockInfo.team && nextBlockInfo.team.id !== (activeTeam?.id || "")
+          ? `Сменить команду → ${nextBlockInfo.team.name} · Игрок ${nextBlockInfo.playerNumber}`
+          : `Сменить участника → Игрок ${nextBlockInfo.playerNumber} (Блок ${nextBlockInfo.blockNumber})`;
+
+      const durations = [30, 45, 60, 90, 120];
+      const pointChoices = [50, 100];
+
+      const blockWordChipsHtml = blockCards
+        .map((c, relIdx) => {
+          const globalIdx = blockInfo.start + relIdx;
+          const isCur = !isTurnDone && globalIdx === wordIdx;
+          const isUsed = usedSet.has(globalIdx);
+          const isBonus = Boolean(c.bonus);
+          return `
+            <button class="word-chip ${isCur ? "active" : ""} ${isBonus ? "is-bonus" : ""}"
+                    style="${isUsed && !isCur ? "opacity:0.45" : ""}"
+                    title="${isBonus ? `Бонусное слово (+${c.points || bonusPts})` : `Слово ${relIdx + 1} (+${c.points || ptsPerWord})`}"
+                    onclick="sendAction('R4_SELECT_WORD', { index: ${globalIdx} })">
+              <span>${isBonus ? "★" : ""}${formatIndex(relIdx)}</span>
+              <span>${escapeHtml(c.word)}</span>
+              ${isUsed ? `<span style="color:var(--positive)">${icon("check", 11)}</span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      // Группируем 9 блоков по 3 командам
+      const teamGroupsCount = Math.max(state.teams.length, Math.ceil(blockCount / ppt));
+      const blocksSelectorHtml = Array.from({ length: teamGroupsCount }, (_, tIdx) => {
+        const team = state.teams[tIdx % state.teams.length];
+        const blockIndices = [];
+        for (let b = 0; b < blockCount; b++) {
+          const info = getR4HostBlockInfo(r4, b);
+          if (info.teamIndex === tIdx) blockIndices.push(b);
+        }
+        if (blockIndices.length === 0) return "";
+        const btnsHtml = blockIndices
+          .map((b) => {
+            const info = getR4HostBlockInfo(r4, b);
+            const isCurBlock = b === blockInfo.blockIndex;
+            const isDoneBlock = completedSet.has(b);
+            let usedInB = 0;
+            for (let i = info.start; i < info.end; i++) {
+              if (usedSet.has(i)) usedInB++;
+            }
+            return `
+              <button class="r4-player-btn ${isCurBlock ? "active" : ""} ${isDoneBlock ? "done" : ""}"
+                      onclick="sendAction('R4_SELECT_BLOCK', { blockIndex: ${b} })">
+                <span style="display:inline-flex;align-items:center;gap:4px;font-weight:500">
+                  <span>Игрок ${info.playerNumber}</span>
+                  ${isDoneBlock ? `<span style="color:var(--positive)">${icon("check", 12)}</span>` : ""}
+                </span>
+                <span class="r4-player-btn-meta">Блок ${info.blockNumber} · ${usedInB}/${info.count}</span>
+              </button>
+            `;
+          })
+          .join("");
+        return `
+          <div class="r4-team-blocks-row">
+            <div class="r4-team-blocks-head">
+              <span class="team-dot" style="background-color:${escapeHtml(team?.color || "#888")}"></span>
+              <span>Команда ${tIdx + 1}: ${escapeHtml(team?.name || `Team ${tIdx + 1}`)}</span>
+            </div>
+            <div class="r4-player-btns">${btnsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div class="page-header-brand">
+            ${roundHeaderSeal("round4", 3)}
+            <div>
+              <h1 class="page-title">Раунд 4 · Alias Cards (${wpp} слов на участника)</h1>
+              <p class="page-subtitle">Каждому участнику группы — блок из ${wpp} слов (№1–9 по +${ptsPerWord}, №10 BONUS +${bonusPts}). После ${wpp} слов участник автоматически меняется.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="/print" target="_blank" class="btn btn-ghost">${icon("printer", 14)}<span>Печать А4</span></a>
+            <button class="btn btn-ghost" onclick="setHostMode('editor', 'round4')">${icon("edit", 14)}<span>Редактировать слова</span></button>
+          </div>
+        </div>
+
+        <div class="split-main">
+          <div class="panel panel-active" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500">
+                <span class="team-dot" style="background-color:${escapeHtml(activeTeam?.color || "#d99b38")}"></span>
+                <span>${escapeHtml(activeTeam?.name || "Команда")} · Игрок ${blockInfo.playerNumber}</span>
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">(Блок ${blockInfo.blockNumber} из ${blockCount})</span>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:12px;color:${isTurnDone ? "var(--positive)" : r4.timerRunning ? "var(--positive)" : "var(--muted)"}">
+                ${isTurnDone ? `Все ${blockCards.length} слов пройдены` : r4.timerRunning ? "Идёт время" : rem === 0 ? "Время вышло" : "Пауза"}
+              </span>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:14px 0 18px">
+              <div class="r4-timer-readout" style="margin:0;color:${rem <= 5 && rem > 0 ? "var(--negative)" : "var(--text)"}">
+                ${mins}:${secs}
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                ${
+                  r4.timerRunning
+                    ? `<button class="btn btn-accent btn-lg" onclick="sendAction('R4_TIMER_PAUSE')">${icon("pause", 16)}<span>Пауза</span></button>`
+                    : `<button class="btn btn-primary btn-lg" ${isTurnDone ? "disabled" : ""} onclick="sendAction('R4_TIMER_START')">${icon("play", 16)}<span>Старт хода</span></button>`
+                }
+                <button class="btn btn-lg" onclick="sendAction('R4_TIMER_RESET', {})">${icon("rotateCcw", 15)}<span>Сброс (${dur}с)</span></button>
+                <button class="btn btn-ghost" onclick="sendAction('R4_TIMER_ADD', { seconds: -10 })">-10с</button>
+                <button class="btn btn-ghost" onclick="sendAction('R4_TIMER_ADD', { seconds: 15 })">+15с</button>
+              </div>
+            </div>
+
+            ${
+              isTurnDone
+                ? `
+                  <div class="r4-turn-done-box">
+                    <div style="font-size:15px;font-weight:600;color:var(--positive);margin-bottom:6px">
+                      Все ${blockCards.length} слов участника пройдены! Пора менять участника.
+                    </div>
+                    <div style="font-size:13px;color:var(--secondary)">
+                      Игрок ${blockInfo.playerNumber} (${escapeHtml(activeTeam?.name || "Команда")}): угадано <strong>${r4.currentTurnGuessedCount} из ${blockCards.length}</strong> · начислено <strong style="color:var(--positive)">+${r4.currentTurnPointsEarned}</strong>.
+                    </div>
+                  </div>
+                `
+                : `
+                  <!-- ТЕКУЩЕЕ СЛОВО НА ДОСКЕ -->
+                  <div style="background-color:var(--bg);border:1px solid ${isCurrentBonus ? "#f59e0b" : wordVisible ? "var(--accent)" : "var(--hairline)"};border-radius:12px;padding:16px;margin-bottom:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+                      <span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;color:var(--muted)">
+                        <span>Слово ${String(posInBlock + 1).padStart(2, "0")} / ${String(blockCards.length).padStart(2, "0")}</span>
+                        ${
+                          isCurrentBonus
+                            ? `<span class="r4-bonus-pill">★ BONUS · +${currentCardPts}</span>`
+                            : `<span>· +${currentCardPts}</span>`
+                        }
+                      </span>
+                      <span style="font-family:var(--font-mono);font-size:12px;color:${wordVisible ? "var(--positive)" : "var(--accent)"}">
+                        ${wordVisible ? "Показано на доске" : "Скрыто на доске"}
+                      </span>
+                    </div>
+
+                    ${
+                      currentCard
+                        ? `<div class="secret-word-display" style="font-size:28px;color:${isCurrentBonus ? "#fbbf24" : wordVisible ? "var(--positive)" : "var(--text)"}">
+                             ${escapeHtml(currentCard.word)}
+                             ${currentCard.translation ? `<span class="secret-word-trans">(${escapeHtml(currentCard.translation)})</span>` : ""}
+                           </div>
+                           ${currentCard.hints ? `<div style="font-size:12px;color:var(--muted);margin-top:6px">Подсказки: ${escapeHtml(currentCard.hints)}</div>` : ""}`
+                        : `<div style="color:var(--muted);font-size:14px">Список слов пуст. Добавьте слова в редакторе.</div>`
+                    }
+
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+                      <button class="btn btn-sm ${wordVisible ? "btn-accent" : "btn-primary"}" onclick="sendAction('R4_TOGGLE_WORD')">
+                        ${icon(wordVisible ? "eyeOff" : "eye", 14)}
+                        <span>${wordVisible ? "Скрыть слово" : "Показать слово"}</span>
+                      </button>
+                      <button class="btn btn-sm" onclick="sendAction('R4_SKIP_WORD')">
+                        ${icon("skipForward", 14)}
+                        <span>${isLastWordInBlock ? "Пропустить (завершить 10 слов)" : "Пропустить → след. слово"}</span>
+                      </button>
+                    </div>
+                  </div>
+                `
+            }
+
+            <div style="background-color:var(--bg);border:1px solid var(--hairline);border-radius:12px;padding:16px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:var(--secondary);flex-wrap:wrap;gap:8px">
+                <span>Сыграно: <strong style="color:var(--text);font-family:var(--font-mono);font-size:15px">${blockUsedCount}/${blockCards.length}</strong></span>
+                <span>Угадано: <strong style="color:var(--text);font-family:var(--font-mono);font-size:15px">${r4.currentTurnGuessedCount}</strong></span>
+                <span>Начислено: <strong style="color:var(--positive);font-family:var(--font-mono);font-size:15px">+${r4.currentTurnPointsEarned}</strong></span>
+              </div>
+
+              ${
+                isTurnDone
+                  ? `
+                    <button class="btn btn-primary" style="width:100%;height:52px;font-size:15px;margin-bottom:10px"
+                            onclick="sendAction('R4_FINISH_TURN')">
+                      <span>${escapeHtml(nextSwitchLabel)}</span>${icon("arrowRight", 18)}
+                    </button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <button class="btn btn-sm btn-ghost" onclick="sendAction('R4_WORD_UNDO')">${icon("undo", 14)}<span>Отменить последнее</span></button>
+                      <button class="btn btn-sm" onclick="sendAction('R4_RESET_WORDS', { scope: 'block' })">${icon("rotateCcw", 14)}<span>Переиграть этот блок</span></button>
+                    </div>
+                  `
+                  : `
+                    <button class="btn btn-positive" style="width:100%;height:52px;font-size:16px;margin-bottom:10px"
+                            onclick="sendAction('R4_WORD_GUESSED', { points: ${currentCardPts}, nextWord: true })">
+                      ${icon("check", 18)}
+                      <span>${
+                        isCurrentBonus
+                          ? `★ БОНУС угадан (+${currentCardPts})${isLastWordInBlock ? " → смена участника" : " → след. слово"}`
+                          : `Угадано (+${currentCardPts})${isLastWordInBlock ? " → завершить 10 слов" : " → следующее слово"}`
+                      }</span>
+                    </button>
+
+                    <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:8px">
+                      <button class="btn btn-sm btn-ghost" onclick="sendAction('R4_WORD_UNDO')">${icon("undo", 14)}<span>Отменить шаг</span></button>
+                      <button class="btn btn-sm" onclick="sendAction('R4_FINISH_TURN')">
+                        <span>${escapeHtml(nextSwitchLabel)}</span>${icon("arrowRight", 14)}
+                      </button>
+                    </div>
+                  `
+              }
+            </div>
+
+            <!-- 10 СЛОВ ТЕКУЩЕГО УЧАСТНИКА -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <span style="font-size:12.5px;color:var(--secondary)">Слова Блока ${blockInfo.blockNumber} (Игрок ${blockInfo.playerNumber} · осталось ${blockRemaining} из ${blockCards.length})</span>
+                <button class="btn btn-sm btn-ghost" title="Сбросить слова этого участника" onclick="sendAction('R4_RESET_WORDS', { scope: 'block' })">
+                  ${icon("rotateCcw", 12)}<span>Сбросить блок</span>
+                </button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                ${blockWordChipsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+              <span class="panel-title">Блоки участников (${completedSet.size}/${blockCount})</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-sm btn-ghost" title="Перемешать слова внутри каждого блока (бонус №10 останется последним)" onclick="sendAction('R4_SHUFFLE_WORDS')">${icon("shuffle", 13)}</button>
+                <button class="btn btn-sm btn-ghost" title="Сбросить все 9 блоков" onclick="sendAction('R4_RESET_WORDS', {})">${icon("rotateCcw", 13)}</button>
+              </div>
+            </div>
+
+            <div class="r4-blocks-group" style="margin-bottom:16px">
+              ${blocksSelectorHtml}
+            </div>
+
+            <div style="padding-top:14px;border-top:1px solid var(--hairline)">
+              <div class="field-group">
+                <label>Длительность таймера</label>
+                <div class="segmented">
+                  ${durations
+                    .map(
+                      (sec) => `
+                    <button class="seg-btn ${dur === sec ? "active" : ""}" onclick="setR4Duration(${sec})">${sec}с</button>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Баллы (обычное / бонус №10)</label>
+                <div class="segmented">
+                  ${pointChoices
+                    .map(
+                      (pts) => `
+                    <button class="seg-btn ${ptsPerWord === pts ? "active" : ""}" onclick="setR4Points(${pts})">+${pts} / +${pts * 2}</button>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:16px">
+                <label>Отображение на доске</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <button class="btn btn-sm ${showTrans ? "btn-accent" : "btn-ghost"}" onclick="sendAction('R4_TOGGLE_OPTION', { key: 'showTranslationOnBoard' })">
+                    ${icon(showTrans ? "check" : "eyeOff", 13)}<span>Перевод (RU)</span>
+                  </button>
+                  <button class="btn btn-sm ${showHints ? "btn-accent" : "btn-ghost"}" onclick="sendAction('R4_TOGGLE_OPTION', { key: 'showHintsOnBoard' })">
+                    ${icon(showHints ? "check" : "eyeOff", 13)}<span>Подсказки</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--hairline);margin-bottom:10px">
+              <span class="panel-title">История ходов</span>
+              <button class="btn btn-sm btn-ghost" onclick="sendAction('R4_CLEAR_HISTORY')">${icon("trash", 13)}<span>Очистить</span></button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto">
+              ${
+                (r4.history || []).length === 0
+                  ? `<div style="font-size:13px;color:var(--muted);padding:10px 0">Завершённых ходов пока нет</div>`
+                  : r4.history
+                      .map(
+                        (h) => `
+                      <div style="display:flex;justify-content:space-between;align-items:center;background-color:var(--bg);border:1px solid var(--hairline);padding:10px 12px;border-radius:8px">
+                        <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px">
+                          <span class="team-dot" style="background-color:${escapeHtml(h.teamColor)}"></span>
+                          <span>${escapeHtml(h.teamName)}${h.playerNumber ? ` · Игрок ${h.playerNumber}` : ""}</span>
+                          <span style="color:var(--muted)">· ${h.wordsCount}/${h.totalWords || wpp} сл.</span>
+                        </span>
+                        <span style="font-family:var(--font-mono);font-size:13px;color:var(--positive)">+${h.points}</span>
+                      </div>
+                    `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setR4Duration(sec) {
+      sendAction("UPDATE_SETTINGS", { settings: { round4Duration: sec } });
+      sendAction("R4_TIMER_RESET", { duration: sec });
+      showToast(`Таймер установлен на ${sec} сек`);
+    }
+
+    function setR4Points(pts) {
+      sendAction("UPDATE_SETTINGS", { settings: { round4PointsPerWord: pts, round4BonusPoints: pts * 2 } });
+      showToast(`Стоимость: +${pts} обычное / +${pts * 2} бонус №10`);
+    }
+
+    // ========================================================
+    // РЕЖИМ 2: ПОЛНЫЙ РЕДАКТОР ИГРЫ
+    // ========================================================
+    function renderEditorWorkspace() {
+      if (!editorDraft) return;
+      const wsEl = document.getElementById("workspace");
+      syncHostTheme(editorTab.startsWith("round") ? editorTab : "lobby");
+
+      const subTabsHtml = `
+        <div class="editor-tabs">
+          <button class="editor-tab ${editorTab === "teams" ? "active" : ""}" onclick="switchEditorTab('teams')">${icon("users", 14)}<span>Команды и экран</span></button>
+          <button class="editor-tab ${editorTab === "round1" ? "active" : ""}" onclick="switchEditorTab('round1')"><span class="editor-tab-dot" style="background:var(--c-r1)"></span><span>Раунд 1 (${editorDraft.round1.items.length})</span></button>
+          <button class="editor-tab ${editorTab === "round2" ? "active" : ""}" onclick="switchEditorTab('round2')"><span class="editor-tab-dot" style="background:var(--c-r2)"></span><span>Раунд 2 (${editorDraft.round2.cards.length})</span></button>
+          <button class="editor-tab ${editorTab === "round3" ? "active" : ""}" onclick="switchEditorTab('round3')"><span class="editor-tab-dot" style="background:var(--c-r3)"></span><span>Раунд 3 (${editorDraft.round3.categories.length})</span></button>
+          <button class="editor-tab ${editorTab === "round4" ? "active" : ""}" onclick="switchEditorTab('round4')"><span class="editor-tab-dot" style="background:var(--c-r4)"></span><span>Раунд 4 (${editorDraft.round4.printableCards.length})</span></button>
+          <button class="editor-tab ${editorTab === "backup" ? "active" : ""}" onclick="switchEditorTab('backup')">${icon("database", 14)}<span>Сброс и копия</span></button>
+        </div>
+      `;
+
+      let contentHtml = "";
+      if (editorTab === "teams") contentHtml = renderEditorTeams();
+      else if (editorTab === "round1") contentHtml = renderEditorRound1();
+      else if (editorTab === "round2") contentHtml = renderEditorRound2();
+      else if (editorTab === "round3") contentHtml = renderEditorRound3();
+      else if (editorTab === "round4") contentHtml = renderEditorRound4();
+      else if (editorTab === "backup") contentHtml = renderEditorBackup();
+
+      wsEl.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Редактор игры</h1>
+            <p class="page-subtitle">Изменяйте команды, слова, фотографии и вопросы. Изменения попадут на доску после нажатия «Сохранить».</p>
+          </div>
+          <button class="btn" onclick="setHostMode('control')">${icon("arrowLeft", 14)}<span>Вернуться в пульт</span></button>
+        </div>
+        ${subTabsHtml}
+        ${contentHtml}
+      `;
+    }
+
+    function switchEditorTab(tab) {
+      editorTab = tab;
+      renderEditorWorkspace();
+    }
+
+    function renderEditorTeams() {
+      const s = editorDraft.settings;
+      const teamsHtml = editorDraft.teams
+        .map(
+          (t, idx) => `
+          <div class="sub-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:14px;font-weight:500">Команда ${formatIndex(idx)}</span>
+              ${
+                editorDraft.teams.length > 1
+                  ? `<button class="btn btn-sm btn-negative" onclick="removeDraftTeam(${idx})">${icon("trash", 13)}<span>Удалить</span></button>`
+                  : ""
+              }
+            </div>
+            <div class="field-group">
+              <label>Название</label>
+              <input type="text" value="${escapeHtml(t.name)}" oninput="editorDraft.teams[${idx}].name = this.value" />
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div class="field-group" style="margin-bottom:0">
+                <label>Цвет маркера</label>
+                <input type="color" value="${escapeHtml(t.color)}" oninput="editorDraft.teams[${idx}].color = this.value" />
+              </div>
+              <div class="field-group" style="margin-bottom:0">
+                <label>Текущий счёт</label>
+                <input type="number" value="${t.score}" oninput="editorDraft.teams[${idx}].score = Number(this.value)" />
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="sticky-save-bar">
+          <span style="font-size:14px;color:var(--secondary)">Команды и настройки отображения доски</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="addDraftTeam()">${icon("plus", 14)}<span>Добавить команду</span></button>
+            <button class="btn btn-sm btn-primary" onclick="saveTeamsAndSettings()">${icon("save", 14)}<span>Сохранить изменения</span></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px">Экран доски</div>
+          <div class="grid-3">
+            <div class="field-group">
+              <label>Заголовок игры</label>
+              <input type="text" value="${escapeHtml(s.gameTitle)}" oninput="editorDraft.settings.gameTitle = this.value" />
+            </div>
+            <div class="field-group">
+              <label>Подзаголовок в лобби</label>
+              <input type="text" value="${escapeHtml(s.gameSubtitle)}" oninput="editorDraft.settings.gameSubtitle = this.value" />
+            </div>
+            <div class="field-group">
+              <label>Масштаб экрана доски (%)</label>
+              <input type="number" min="70" max="150" value="${s.boardZoom || 100}" oninput="editorDraft.settings.boardZoom = Number(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:14px">Состав команд (${editorDraft.teams.length})</div>
+          <div class="grid-3">${teamsHtml}</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:6px">Звуковые эффекты на доске (свои MP3 / WAV / OGG)</div>
+          <p class="panel-subtitle" style="margin-bottom:14px">Загрузите свои аудиофайлы — они заменят встроенные звуки для любого события игры, шоу-кнопок и фоновой музыки Лобби.</p>
+          <div class="grid-3">
+            ${[
+              { key: "correct", title: "Верно (правильный ответ)" },
+              { key: "wrong", title: "Ошибка (неверный ответ)" },
+              { key: "fanfare", title: "Фанфары (объявление)" },
+              { key: "bonus", title: "Бонус / подсказка" },
+              { key: "alarm", title: "Конец таймера (Раунд 4)" },
+              { key: "podium", title: "Итоги (пьедестал победы)", defaultLabel: "Встроенный трек: podium-victory.mp3", stoppable: true },
+              { key: "timerStart", title: "Старт таймера (Раунд 4)", defaultLabel: "Случайный из 3 встроенных треков (r4-start)" },
+              { key: "reveal", title: "Раскрытие ответа / разгадки (R2, R3)", defaultLabel: "Встроенный звук раскрытия" },
+              { key: "risk", title: "Карточка риска · RISK CARD (Раунд 2)", defaultLabel: "Встроенный драматичный удар" },
+              { key: "duel", title: "Карточка дуэли / блица (Раунд 2)", defaultLabel: "Встроенный гонг дуэли" },
+              { key: "roundStart", title: "Отбивка начала раунда (R1–R4)", defaultLabel: "Встроенный джингл раунда" },
+              { key: "drumroll", title: "Барабанная дробь (Soundboard)", defaultLabel: "Встроенная дробь с тарелкой", stoppable: true },
+              { key: "applause", title: "Аплодисменты (Soundboard)", defaultLabel: "Встроенные хлопки класса", stoppable: true },
+              { key: "sadTrombone", title: "Грустный тромбон (Soundboard)", defaultLabel: "Встроенный «уа-уа-уа»" },
+              { key: "lobbyMusic", title: "Фоновая музыка Лобби (луп)", defaultLabel: "Встроенный мягкий фон", preview: true, stoppable: true }
+            ].map((snd) => {
+              const curUrl = (s.customSounds && s.customSounds[snd.key]) || "";
+              const testPayload = snd.preview ? `{ sound: '${snd.key}', preview: true }` : `{ sound: '${snd.key}' }`;
+              return `
+                <div class="sub-card">
+                  <div style="font-weight:500;font-size:14px">${snd.title}</div>
+                  <div style="font-size:12px;color:${curUrl ? "var(--positive)" : "var(--muted)"}">
+                    ${curUrl ? "Загружен свой звук: " + escapeHtml(curUrl.split("/").pop()) : (snd.defaultLabel || "Используется стандартный звук")}
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                    <label class="btn btn-sm btn-primary" style="cursor:pointer;flex:1">
+                      ${icon("plus", 13)}<span>Загрузить</span>
+                      <input type="file" accept="audio/*" style="display:none" onchange="uploadCustomSound('${snd.key}', this)" />
+                    </label>
+                    <button class="btn btn-sm" onclick="sendAction('TRIGGER_SOUND', ${testPayload})"><span>▶ Тест</span></button>
+                    ${snd.stoppable ? `<button class="btn btn-sm btn-ghost" title="Остановить" onclick="sendAction('STOP_SOUND', { sound: '${snd.key}' })"><span>■</span></button>` : ""}
+                    ${curUrl ? `<button class="btn btn-sm btn-negative" onclick="resetCustomSound('${snd.key}')">${icon("trash", 13)}</button>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap">
+            <div class="panel-title" style="margin:0">Свои дополнительные кнопки звука (${(s.customSoundButtons || []).length})</div>
+            <button class="btn btn-sm btn-primary" onclick="addCustomSoundButton()">${icon("plus", 14)}<span>Добавить кнопку звука</span></button>
+          </div>
+          <p class="panel-subtitle" style="margin-bottom:14px">Добавленные кнопки сразу появляются в левой панели ведущего рядом с «Верно», «Ошибка» и «Фанфары».</p>
+          <div class="grid-3">
+            ${
+              (s.customSoundButtons || []).length === 0
+                ? `<div style="color:var(--muted);font-size:13px">Пока нет своих кнопок. Нажмите «Добавить кнопку звука».</div>`
+                : (s.customSoundButtons || []).map((b, idx) => `
+                  <div class="sub-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <span style="font-size:13px;font-weight:500">Кнопка ${formatIndex(idx)}</span>
+                      <button class="btn btn-sm btn-negative" onclick="removeCustomSoundButton(${idx})">${icon("trash", 13)}</button>
+                    </div>
+                    <div class="field-group">
+                      <label>Название на кнопке</label>
+                      <input type="text" value="${escapeHtml(b.label)}" placeholder="Например: Аплодисменты"
+                             oninput="updateCustomButtonLabel(${idx}, this.value)"
+                             onchange="updateCustomButtonLabel(${idx}, this.value, true)" />
+                    </div>
+                    <div style="font-size:12px;color:${b.url ? "var(--positive)" : "var(--muted)"}">
+                      ${b.url ? "Файл: " + escapeHtml(b.url.split("/").pop()) : "Аудиофайл ещё не загружен"}
+                    </div>
+                    <div style="display:flex;gap:6px;margin-top:4px">
+                      <label class="btn btn-sm btn-primary" style="cursor:pointer;flex:1">
+                        ${icon("plus", 13)}<span>Загрузить аудио</span>
+                        <input type="file" accept="audio/*" style="display:none" onchange="uploadCustomButtonAudio(${idx}, this)" />
+                      </label>
+                      ${b.url ? `<button class="btn btn-sm" onclick="sendAction('TRIGGER_SOUND', { sound: '${escapeHtml(b.id)}' })"><span>▶ Тест</span></button>` : ""}
+                    </div>
+                  </div>
+                `).join("")
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function addDraftTeam() {
+      editorDraft.teams.push({
+        id: "team_" + Date.now(),
+        name: "Team " + (editorDraft.teams.length + 1),
+        color: "#d99b38",
+        icon: "",
+        score: 0
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeDraftTeam(idx) {
+      editorDraft.teams.splice(idx, 1);
+      renderEditorWorkspace();
+    }
+
+    function saveTeamsAndSettings() {
+      sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+      sendAction("UPDATE_TEAMS", { teams: editorDraft.teams });
+      showToast("Команды и настройки сохранены");
+    }
+
+    function uploadCustomSound(soundKey, fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch("/api/upload-sound", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, dataUrl: reader.result })
+          });
+          const data = await res.json();
+          if (data.url) {
+            if (!editorDraft.settings.customSounds) editorDraft.settings.customSounds = {};
+            editorDraft.settings.customSounds[soundKey] = data.url;
+            sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+            renderEditorWorkspace();
+            showToast("Звук загружен и применён!");
+          } else {
+            alert("Ошибка загрузки звука: " + (data.error || "неизвестная ошибка"));
+          }
+        } catch (err) {
+          alert("Ошибка загрузки звука: " + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomSound(soundKey) {
+      if (!editorDraft.settings.customSounds) return;
+      editorDraft.settings.customSounds[soundKey] = "";
+      sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+      renderEditorWorkspace();
+      showToast("Возвращён стандартный звук");
+    }
+
+    function addCustomSoundButton() {
+      if (!Array.isArray(editorDraft.settings.customSoundButtons)) {
+        editorDraft.settings.customSoundButtons = [];
+      }
+      editorDraft.settings.customSoundButtons.push({
+        id: "csb_" + Date.now(),
+        label: "Звук " + (editorDraft.settings.customSoundButtons.length + 1),
+        url: ""
+      });
+      sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+      renderEditorWorkspace();
+    }
+
+    function removeCustomSoundButton(idx) {
+      if (!Array.isArray(editorDraft.settings.customSoundButtons)) return;
+      editorDraft.settings.customSoundButtons.splice(idx, 1);
+      sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+      renderEditorWorkspace();
+      showToast("Кнопка звука удалена");
+    }
+
+    function updateCustomButtonLabel(idx, val, immediate = false) {
+      if (!editorDraft.settings.customSoundButtons[idx]) return;
+      editorDraft.settings.customSoundButtons[idx].label = val;
+      clearTimeout(customBtnLabelTimer);
+      if (immediate) {
+        sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+      } else {
+        customBtnLabelTimer = setTimeout(() => {
+          sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+        }, 350);
+      }
+    }
+
+    function uploadCustomButtonAudio(idx, fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch("/api/upload-sound", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, dataUrl: reader.result })
+          });
+          const data = await res.json();
+          if (data.url) {
+            editorDraft.settings.customSoundButtons[idx].url = data.url;
+            sendAction("UPDATE_SETTINGS", { settings: editorDraft.settings });
+            renderEditorWorkspace();
+            showToast("Аудио для кнопки загружено!");
+          } else {
+            alert("Ошибка загрузки: " + (data.error || "неизвестная ошибка"));
+          }
+        } catch (err) {
+          alert("Ошибка загрузки: " + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderEditorRound1() {
+      const itemsHtml = editorDraft.round1.items
+        .map((item, idx) => {
+          const photosSlots = [0, 1, 2, 3]
+            .map((pIdx) => {
+              const imgUrl = item.images[pIdx] || "";
+              const fb = (item.fallbacks && item.fallbacks[pIdx]) || "";
+              const previewSrc = imgUrl || fb;
+              return `
+                <div class="photo-edit-slot">
+                  <img id="r1_preview_${idx}_${pIdx}" src="${escapeHtml(previewSrc)}"
+                       onerror="this.src='${escapeHtml(fb)}'" alt="Фото ${pIdx + 1}" />
+                  <input type="text" placeholder="URL фото ${pIdx + 1}" value="${escapeHtml(imgUrl)}"
+                         oninput="updateR1PhotoUrl(${idx}, ${pIdx}, this.value)" />
+                  <label class="btn btn-sm btn-ghost" style="cursor:pointer;width:100%">
+                    ${icon("upload", 13)}<span>Загрузить файл</span>
+                    <input type="file" accept="image/*" style="display:none"
+                           onchange="uploadR1PhotoFile(${idx}, ${pIdx}, this)" />
+                  </label>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">Слово ${formatIndex(idx)}</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm btn-ghost" title="Поднять выше" ${idx === 0 ? "disabled" : ""} onclick="moveEditorR1Word(${idx}, ${idx - 1})">${icon("arrowUp", 13)}</button>
+                  <button class="btn btn-sm btn-ghost" title="Опустить ниже" ${idx === editorDraft.round1.items.length - 1 ? "disabled" : ""} onclick="moveEditorR1Word(${idx}, ${idx + 1})">${icon("arrowDown", 13)}</button>
+                  <button class="btn btn-sm btn-negative" onclick="removeR1Word(${idx})">${icon("trash", 13)}<span>Удалить</span></button>
+                </div>
+              </div>
+              <div class="grid-4">
+                <div class="field-group">
+                  <label>Английское слово (A–Z)</label>
+                  <input type="text" value="${escapeHtml(item.word)}"
+                         oninput="editorDraft.round1.items[${idx}].word = this.value.toUpperCase()" />
+                </div>
+                <div class="field-group">
+                  <label>Перевод на русский</label>
+                  <input type="text" value="${escapeHtml(item.translation)}"
+                         oninput="editorDraft.round1.items[${idx}].translation = this.value" />
+                </div>
+                <div class="field-group">
+                  <label>Подсказка ведущему</label>
+                  <input type="text" value="${escapeHtml(item.hint || "")}"
+                         oninput="editorDraft.round1.items[${idx}].hint = this.value" />
+                </div>
+                <div class="field-group">
+                  <label>Баллы</label>
+                  <input type="number" value="${item.points || 100}"
+                         oninput="editorDraft.round1.items[${idx}].points = Number(this.value)" />
+                </div>
+              </div>
+              <div class="photo-edit-grid">${photosSlots}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="sticky-save-bar">
+          <span style="font-size:14px;color:var(--secondary)">Слова и 4 фотографии для Раунда 1</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn-sm btn-ghost" onclick="shuffleEditorR1Words()">${icon("shuffle", 14)}<span>Перемешать</span></button>
+            <button class="btn btn-sm" onclick="addR1Word()">${icon("plus", 14)}<span>Добавить слово</span></button>
+            <button class="btn btn-sm btn-primary" onclick="saveR1Items()">${icon("save", 14)}<span>Сохранить Раунд 1</span></button>
+          </div>
+        </div>
+        ${itemsHtml}
+      `;
+    }
+
+    function updateR1PhotoUrl(wordIdx, photoIdx, url) {
+      editorDraft.round1.items[wordIdx].images[photoIdx] = url;
+      const imgEl = document.getElementById(`r1_preview_${wordIdx}_${photoIdx}`);
+      if (imgEl && url) imgEl.src = url;
+    }
+
+    function uploadR1PhotoFile(wordIdx, photoIdx, fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch("/api/upload-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, dataUrl: reader.result })
+          });
+          const data = await res.json();
+          if (data.url) {
+            editorDraft.round1.items[wordIdx].images[photoIdx] = data.url;
+            renderEditorWorkspace();
+            showToast("Фото загружено. Нажмите «Сохранить Раунд 1»");
+          }
+        } catch (err) {
+          showToast("Ошибка загрузки фото");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addR1Word() {
+      editorDraft.round1.items.push({
+        id: "r1_" + Date.now(),
+        word: "APPLE",
+        translation: "Яблоко",
+        hint: "Популярный фрукт",
+        points: 100,
+        solvedByTeamId: null,
+        images: ["", "", "", ""],
+        fallbacks: []
+      });
+      renderEditorWorkspace();
+    }
+
+    function moveEditorR1Word(fromIdx, toIdx) {
+      const items = editorDraft.round1.items;
+      if (toIdx < 0 || toIdx >= items.length || fromIdx === toIdx) return;
+      [items[fromIdx], items[toIdx]] = [items[toIdx], items[fromIdx]];
+      renderEditorWorkspace();
+    }
+
+    function shuffleEditorR1Words() {
+      const items = editorDraft.round1.items;
+      if (items.length < 2) return;
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      renderEditorWorkspace();
+      showToast("Слова перемешаны. Нажмите «Сохранить Раунд 1»");
+    }
+
+    function removeR1Word(idx) {
+      if (editorDraft.round1.items.length <= 1) {
+        showToast("Должно остаться хотя бы одно слово");
+        return;
+      }
+      editorDraft.round1.items.splice(idx, 1);
+      renderEditorWorkspace();
+    }
+
+    function saveR1Items() {
+      sendAction("R1_SAVE_ITEMS", { items: editorDraft.round1.items });
+      showToast("Слова и фото Раунда 1 сохранены");
+    }
+
+    function renderEditorRound2() {
+      const cardsHtml = editorDraft.round2.cards
+        .map(
+          (c, idx) => `
+          <div class="sub-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:14px;font-weight:500">Карточка ${formatIndex(idx)}</span>
+              <button class="btn btn-sm btn-negative" onclick="removeR2Card(${idx})">${icon("trash", 13)}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px">
+              <div class="field-group">
+                <label>Тип</label>
+                <select onchange="onR2TypeChange(${idx}, this.value)">
+                  <option value="question" ${c.type === "question" ? "selected" : ""}>Вопрос</option>
+                  <option value="bonus" ${c.type === "bonus" ? "selected" : ""}>Бонус</option>
+                  <option value="double" ${c.type === "double" ? "selected" : ""}>Двойные x2</option>
+                  <option value="duel" ${c.type === "duel" ? "selected" : ""}>Блиц</option>
+                  <option value="bomb" ${c.type === "bomb" ? "selected" : ""}>Сюрприз</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Подпись</label>
+                <input type="text" value="${escapeHtml(cleanLabel(c.badge) || c.badge)}" oninput="editorDraft.round2.cards[${idx}].badge = this.value" />
+              </div>
+              <div class="field-group">
+                <label>Баллы</label>
+                <input type="number" value="${c.points}" oninput="editorDraft.round2.cards[${idx}].points = Number(this.value)" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Задание на доске</label>
+              <textarea oninput="editorDraft.round2.cards[${idx}].question = this.value">${escapeHtml(c.question)}</textarea>
+            </div>
+            <div class="field-group">
+              <label>Подсказка (необязательно)</label>
+              <input type="text" value="${escapeHtml(c.hint || "")}" oninput="editorDraft.round2.cards[${idx}].hint = this.value" />
+            </div>
+            <div class="field-group" style="margin-bottom:0">
+              <label>Правильный ответ</label>
+              <input type="text" value="${escapeHtml(c.answer)}" oninput="editorDraft.round2.cards[${idx}].answer = this.value" />
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="sticky-save-bar">
+          <span style="font-size:14px;color:var(--secondary)">Карточки Раунда 2: вопросы, бонусы и блиц</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="addR2Card()">${icon("plus", 14)}<span>Добавить карточку</span></button>
+            <button class="btn btn-sm btn-primary" onclick="saveR2Cards()">${icon("save", 14)}<span>Сохранить Раунд 2</span></button>
+          </div>
+        </div>
+        <div class="grid-3">${cardsHtml}</div>
+      `;
+    }
+
+    function onR2TypeChange(idx, type) {
+      const card = editorDraft.round2.cards[idx];
+      card.type = type;
+      const badges = {
+        question: "Question",
+        bonus: "Lucky Bonus",
+        double: "Double Points x2",
+        duel: "All-Teams Blitz",
+        bomb: "Steal & Gift"
+      };
+      card.badge = badges[type] || "Question";
+      if (type === "double") card.points = 200;
+      renderEditorWorkspace();
+    }
+
+    function addR2Card() {
+      editorDraft.round2.cards.push({
+        id: "c_" + Date.now(),
+        number: editorDraft.round2.cards.length + 1,
+        type: "question",
+        badge: "Question",
+        points: 100,
+        question: "New question",
+        hint: "",
+        answer: "Answer",
+        opened: false,
+        completedByTeamId: null
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeR2Card(idx) {
+      editorDraft.round2.cards.splice(idx, 1);
+      renderEditorWorkspace();
+    }
+
+    function saveR2Cards() {
+      sendAction("R2_SAVE_CARDS", { cards: editorDraft.round2.cards });
+      showToast("Карточки Раунда 2 сохранены");
+    }
+
+    function renderEditorRound3() {
+      if (!Array.isArray(editorDraft.round3.backupQuestions)) {
+        editorDraft.round3.backupQuestions = [];
+      }
+
+      const catsHtml = editorDraft.round3.categories
+        .map((cat, cIdx) => {
+          const qsHtml = (cat.questions || [])
+            .map(
+              (q, qIdx) => `
+              <div class="sub-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <div class="field-group" style="margin:0;width:96px">
+                    <label>Баллы</label>
+                    <input type="number" value="${q.points}"
+                           oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].points = Number(this.value)" />
+                  </div>
+                  <div class="field-group" style="margin:0;flex:1;min-width:120px">
+                    <label>Макет</label>
+                    <select onchange="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].mediaLayout = this.value">
+                      <option value="text" ${(q.mediaLayout || "text") === "text" ? "selected" : ""}>Текст</option>
+                      <option value="side" ${q.mediaLayout === "side" ? "selected" : ""}>Текст + постер</option>
+                      <option value="frame" ${q.mediaLayout === "frame" ? "selected" : ""}>Крупный кадр</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-sm btn-negative" onclick="removeR3Question(${cIdx}, ${qIdx})">${icon("trash", 13)}</button>
+                </div>
+                <div class="field-group">
+                  <label>Вопрос на доске (EN)</label>
+                  <textarea oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].question = this.value">${escapeHtml(q.question)}</textarea>
+                </div>
+                <div class="field-group">
+                  <label>Перевод (только ведущему)</label>
+                  <textarea style="min-height:56px" oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].translation = this.value">${escapeHtml(q.translation || "")}</textarea>
+                </div>
+                <div class="field-group">
+                  <label>Ответ (ключ)</label>
+                  <input type="text" value="${escapeHtml(q.answer)}"
+                         oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].answer = this.value" />
+                </div>
+                <div class="r3-editor-media-grid">
+                  <div class="photo-edit-slot">
+                    <span style="font-size:11px;color:var(--muted)">Фото вопроса</span>
+                    ${
+                      q.questionImage
+                        ? `<img src="${escapeHtml(q.questionImage)}" style="object-fit:contain;background:#0e0d0c" alt="Фото вопроса" />`
+                        : `<div style="height:96px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);background:var(--raised);border-radius:4px">Нет фото</div>`
+                    }
+                    <input type="text" placeholder="URL фото вопроса" value="${escapeHtml(q.questionImage || "")}"
+                           oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].questionImage = this.value" />
+                    <div style="display:flex;gap:4px">
+                      <label class="btn btn-sm btn-ghost" style="cursor:pointer;flex:1">
+                        ${icon("upload", 12)}<span>Файл</span>
+                        <input type="file" accept="image/*" style="display:none" onchange="uploadR3Image(${cIdx}, ${qIdx}, 'questionImage', this)" />
+                      </label>
+                      ${
+                        q.questionImage
+                          ? `<button class="btn btn-sm btn-negative" title="Убрать фото" onclick="clearR3Image(${cIdx}, ${qIdx}, 'questionImage')">${icon("x", 12)}</button>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                  <div class="photo-edit-slot">
+                    <span style="font-size:11px;color:var(--muted)">Фото разгадки</span>
+                    ${
+                      q.answerImage
+                        ? `<img src="${escapeHtml(q.answerImage)}" style="object-fit:contain;background:#0e0d0c" alt="Фото разгадки" />`
+                        : `<div style="height:96px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);background:var(--raised);border-radius:4px">Нет фото</div>`
+                    }
+                    <input type="text" placeholder="URL фото разгадки" value="${escapeHtml(q.answerImage || "")}"
+                           oninput="editorDraft.round3.categories[${cIdx}].questions[${qIdx}].answerImage = this.value" />
+                    <div style="display:flex;gap:4px">
+                      <label class="btn btn-sm btn-ghost" style="cursor:pointer;flex:1">
+                        ${icon("upload", 12)}<span>Файл</span>
+                        <input type="file" accept="image/*" style="display:none" onchange="uploadR3Image(${cIdx}, ${qIdx}, 'answerImage', this)" />
+                      </label>
+                      ${
+                        q.answerImage
+                          ? `<button class="btn btn-sm btn-negative" title="Убрать фото" onclick="clearR3Image(${cIdx}, ${qIdx}, 'answerImage')">${icon("x", 12)}</button>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap">
+                <input type="text" style="max-width:380px;font-weight:500"
+                       value="${escapeHtml(cleanLabel(cat.title) || cat.title)}"
+                       oninput="editorDraft.round3.categories[${cIdx}].title = this.value" />
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-sm" onclick="addR3Question(${cIdx})">${icon("plus", 14)}<span>Вопрос</span></button>
+                  <button class="btn btn-sm btn-negative" onclick="removeR3Category(${cIdx})">${icon("trash", 13)}<span>Удалить тему</span></button>
+                </div>
+              </div>
+              <div class="grid-2">${qsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const backupsHtml = editorDraft.round3.backupQuestions
+        .map(
+          (bq, bIdx) => `
+          <div class="sub-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="field-group" style="margin:0;flex:1;min-width:160px">
+                <label>Заголовок на доске</label>
+                <input type="text" value="${escapeHtml(bq.categoryTitle || "Запасной вопрос")}"
+                       oninput="editorDraft.round3.backupQuestions[${bIdx}].categoryTitle = this.value" />
+              </div>
+              <div class="field-group" style="margin:0;width:96px">
+                <label>Баллы</label>
+                <input type="number" value="${bq.points}"
+                       oninput="editorDraft.round3.backupQuestions[${bIdx}].points = Number(this.value)" />
+              </div>
+              <button class="btn btn-sm btn-negative" onclick="removeR3BackupQuestion(${bIdx})">${icon("trash", 13)}</button>
+            </div>
+            <div class="field-group">
+              <label>Вопрос на доске (EN)</label>
+              <textarea oninput="editorDraft.round3.backupQuestions[${bIdx}].question = this.value">${escapeHtml(bq.question)}</textarea>
+            </div>
+            <div class="field-group">
+              <label>Перевод (только ведущему)</label>
+              <textarea style="min-height:56px" oninput="editorDraft.round3.backupQuestions[${bIdx}].translation = this.value">${escapeHtml(bq.translation || "")}</textarea>
+            </div>
+            <div class="field-group" style="margin-bottom:0">
+              <label>Ответ (ключ)</label>
+              <input type="text" value="${escapeHtml(bq.answer)}"
+                     oninput="editorDraft.round3.backupQuestions[${bIdx}].answer = this.value" />
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="sticky-save-bar">
+          <span style="font-size:14px;color:var(--secondary)">Категории, фото и запасные вопросы Викторины</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="addR3Category()">${icon("plus", 14)}<span>Добавить категорию</span></button>
+            <button class="btn btn-sm" onclick="addR3BackupQuestion()">${icon("plus", 14)}<span>Запасной вопрос</span></button>
+            <button class="btn btn-sm btn-primary" onclick="saveR3Categories()">${icon("save", 14)}<span>Сохранить Раунд 3</span></button>
+          </div>
+        </div>
+        ${catsHtml}
+        ${
+          editorDraft.round3.backupQuestions.length > 0
+            ? `<div class="panel">
+                 <div class="panel-head">
+                   <span class="panel-title">Запасные вопросы (${editorDraft.round3.backupQuestions.length})</span>
+                 </div>
+                 <div class="grid-2">${backupsHtml}</div>
+               </div>`
+            : ""
+        }
+      `;
+    }
+
+    function addR3Category() {
+      editorDraft.round3.categories.push({
+        id: "cat_" + Date.now(),
+        title: "New Category",
+        questions: [100, 200, 300, 400].map((pts, i) => ({
+          id: `q_${Date.now()}_${i}`,
+          points: pts,
+          question: `Question for ${pts} points`,
+          translation: "",
+          answer: "Answer",
+          questionImage: "",
+          answerImage: "",
+          mediaLayout: "text",
+          opened: false,
+          wonByTeamId: null
+        }))
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeR3Category(cIdx) {
+      editorDraft.round3.categories.splice(cIdx, 1);
+      renderEditorWorkspace();
+    }
+
+    function addR3Question(cIdx) {
+      editorDraft.round3.categories[cIdx].questions.push({
+        id: "q_" + Date.now(),
+        points: 500,
+        question: "Bonus question",
+        translation: "",
+        answer: "Answer",
+        questionImage: "",
+        answerImage: "",
+        mediaLayout: "text",
+        opened: false,
+        wonByTeamId: null
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeR3Question(cIdx, qIdx) {
+      editorDraft.round3.categories[cIdx].questions.splice(qIdx, 1);
+      renderEditorWorkspace();
+    }
+
+    function addR3BackupQuestion() {
+      if (!Array.isArray(editorDraft.round3.backupQuestions)) {
+        editorDraft.round3.backupQuestions = [];
+      }
+      editorDraft.round3.backupQuestions.push({
+        id: "r3_backup_" + Date.now(),
+        categoryTitle: "Запасной вопрос",
+        points: 200,
+        question: "Backup question",
+        translation: "",
+        answer: "Answer",
+        questionImage: "",
+        answerImage: "",
+        mediaLayout: "text",
+        opened: false,
+        wonByTeamId: null
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeR3BackupQuestion(bIdx) {
+      editorDraft.round3.backupQuestions.splice(bIdx, 1);
+      renderEditorWorkspace();
+    }
+
+    function clearR3Image(cIdx, qIdx, field) {
+      const q = editorDraft.round3.categories[cIdx]?.questions?.[qIdx];
+      if (!q) return;
+      q[field] = "";
+      renderEditorWorkspace();
+    }
+
+    function uploadR3Image(cIdx, qIdx, field, fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await fetch("/api/upload-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, dataUrl: reader.result })
+          });
+          const data = await res.json();
+          if (data.url) {
+            const q = editorDraft.round3.categories[cIdx]?.questions?.[qIdx];
+            if (q) {
+              q[field] = data.url;
+              if (!q.mediaLayout || q.mediaLayout === "text") {
+                q.mediaLayout = String(q.question || "").trim().length <= 80 ? "frame" : "side";
+              }
+            }
+            renderEditorWorkspace();
+            showToast("Фото загружено! Нажмите «Сохранить Раунд 3»");
+          } else {
+            alert("Ошибка загрузки: " + (data.error || "неизвестная ошибка"));
+          }
+        } catch (err) {
+          alert("Ошибка загрузки: " + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveR3Categories() {
+      sendAction("R3_SAVE_CATEGORIES", {
+        categories: editorDraft.round3.categories,
+        backupQuestions: editorDraft.round3.backupQuestions || []
+      });
+      showToast("Вопросы Викторины сохранены");
+    }
+
+    function setR4EditorBlockFilter(val) {
+      r4EditorBlockFilter = val;
+      renderEditorWorkspace();
+    }
+
+    function toggleEditorR4Bonus(idx, checked) {
+      const card = editorDraft.round4.printableCards[idx];
+      if (!card) return;
+      const basePts = Number(editorDraft.settings?.round4PointsPerWord) || 100;
+      const bonusPts = Number(editorDraft.settings?.round4BonusPoints) || basePts * 2;
+      card.bonus = Boolean(checked);
+      card.points = card.bonus ? bonusPts : basePts;
+      renderEditorWorkspace();
+    }
+
+    function renderEditorRound4() {
+      const cards = editorDraft.round4.printableCards || [];
+      const wpp = Math.max(1, Number(editorDraft.round4.wordsPerPlayer) || 10);
+      const ppt = Math.max(1, Number(editorDraft.round4.playersPerTeam) || 3);
+      const blockCount = Math.max(1, Math.ceil(cards.length / wpp));
+      if (r4EditorBlockFilter !== "all" && r4EditorBlockFilter >= blockCount) {
+        r4EditorBlockFilter = 0;
+      }
+
+      const filterBtnsHtml = `
+        <button class="word-chip ${r4EditorBlockFilter === "all" ? "active" : ""}" onclick="setR4EditorBlockFilter('all')">Все (${cards.length})</button>
+        ${Array.from({ length: blockCount }, (_, b) => {
+          const tIdx = Math.floor(b / ppt);
+          const pNum = (b % ppt) + 1;
+          return `
+            <button class="word-chip ${r4EditorBlockFilter === b ? "active" : ""}" onclick="setR4EditorBlockFilter(${b})">
+              Блок ${b + 1} · К${tIdx + 1}/И${pNum}
+            </button>
+          `;
+        }).join("")}
+      `;
+
+      const indexedCards = cards
+        .map((c, idx) => ({ c, idx, blockIdx: Math.floor(idx / wpp), posInBlock: idx % wpp }))
+        .filter((entry) => r4EditorBlockFilter === "all" || entry.blockIdx === r4EditorBlockFilter);
+
+      const listHtml = indexedCards
+        .map(
+          ({ c, idx, blockIdx, posInBlock }) => `
+          <div class="sub-card" style="${c.bonus ? "border-color:rgba(245, 158, 11, 0.5)" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <span style="font-family:var(--font-mono);font-size:12px;color:${c.bonus ? "#fbbf24" : "var(--muted)"}">
+                Блок ${blockIdx + 1} · #${posInBlock + 1}${c.bonus ? " ★ BONUS" : ""}
+              </span>
+              <button class="btn btn-sm btn-negative" onclick="removeR4Card(${idx})">${icon("trash", 13)}</button>
+            </div>
+            <div class="field-group">
+              <label>Слово (EN)</label>
+              <input type="text" value="${escapeHtml(c.word)}"
+                     oninput="editorDraft.round4.printableCards[${idx}].word = this.value.toUpperCase()" />
+            </div>
+            <div class="field-group">
+              <label>Перевод (RU)</label>
+              <input type="text" value="${escapeHtml(c.translation)}"
+                     oninput="editorDraft.round4.printableCards[${idx}].translation = this.value" />
+            </div>
+            <div class="field-group">
+              <label>Слова-помощники</label>
+              <input type="text" value="${escapeHtml(c.hints || "")}"
+                     oninput="editorDraft.round4.printableCards[${idx}].hints = this.value" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="field-group" style="margin-bottom:0;width:96px">
+                <label>Баллы</label>
+                <input type="number" value="${c.points || (c.bonus ? 200 : 100)}"
+                       oninput="editorDraft.round4.printableCards[${idx}].points = Number(this.value)" />
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:${c.bonus ? "#fbbf24" : "var(--secondary)"};cursor:pointer;margin-top:16px">
+                <input type="checkbox" ${c.bonus ? "checked" : ""} onchange="toggleEditorR4Bonus(${idx}, this.checked)" />
+                <span>★ Бонус</span>
+              </label>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="sticky-save-bar">
+          <span style="font-size:14px;color:var(--secondary)">Слова Раунда 4 · 9 блоков по ${wpp} слов (${cards.length} всего)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="addR4Card()">${icon("plus", 14)}<span>Добавить слово</span></button>
+            <button class="btn btn-sm btn-primary" onclick="saveR4Cards()">${icon("save", 14)}<span>Сохранить список</span></button>
+            <a href="/print" target="_blank" class="btn btn-sm btn-ghost">${icon("printer", 14)}<span>Лист печати А4</span></a>
+          </div>
+        </div>
+        <div class="word-strip" style="margin-bottom:14px">${filterBtnsHtml}</div>
+        <div class="grid-4">${listHtml}</div>
+      `;
+    }
+
+    function addR4Card() {
+      const basePts = Number(editorDraft.settings?.round4PointsPerWord) || 100;
+      editorDraft.round4.printableCards.push({
+        word: "NEW WORD",
+        translation: "Перевод",
+        hints: "hint 1, hint 2, hint 3",
+        points: basePts,
+        bonus: false
+      });
+      renderEditorWorkspace();
+    }
+
+    function removeR4Card(idx) {
+      editorDraft.round4.printableCards.splice(idx, 1);
+      renderEditorWorkspace();
+    }
+
+    function saveR4Cards() {
+      sendAction("R4_SAVE_PRINTABLE_CARDS", { printableCards: editorDraft.round4.printableCards });
+      showToast("Карточки для печати сохранены");
+    }
+
+    function renderEditorBackup() {
+      return `
+        <div class="grid-3">
+          <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+            <div>
+              <div class="panel-title" style="margin-bottom:8px">Новая игра (сброс прогресса)</div>
+              <p style="font-size:13px;color:var(--secondary);line-height:1.5">
+                Обнуляет счёт команд и закрывает сыгранные карточки. Ваши отредактированные слова, фото и команды сохраняются.
+              </p>
+            </div>
+            <button class="btn btn-accent" onclick="confirmResetProgress()">${icon("rotateCcw", 14)}<span>Сбросить очки и карточки</span></button>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+            <div>
+              <div class="panel-title" style="margin-bottom:8px">Экспорт и импорт базы (.json)</div>
+              <p style="font-size:13px;color:var(--secondary);line-height:1.5">
+                Сохраните все вопросы и настройки в один файл JSON или загрузите подготовленный ранее сценарий урока.
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn" onclick="exportGameJson()">${icon("download", 14)}<span>Скачать базу (.json)</span></button>
+              <label class="btn btn-ghost" style="cursor:pointer">
+                ${icon("upload", 14)}<span>Загрузить из файла</span>
+                <input type="file" accept=".json" style="display:none" onchange="importGameJson(this)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+            <div>
+              <div class="panel-title" style="margin-bottom:8px">Заводские вопросы (A1–A2)</div>
+              <p style="font-size:13px;color:var(--secondary);line-height:1.5">
+                Возвращает исходный набор слов, карточек и вопросов по умолчанию. Текущие правки будут перезаписаны.
+              </p>
+            </div>
+            <button class="btn btn-danger-fill" onclick="confirmFactoryReset()">${icon("alertCircle", 14)}<span>Вернуть стандартную базу</span></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmResetProgress() {
+      openDialog(`
+        <div class="dialog-title">Сбросить прогресс игры</div>
+        <div class="dialog-desc">Счёт команд станет 0, а все открытые карточки и вопросы снова закроются. Отредактированные задания сохранятся.</div>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" onclick="closeDialog()">Отмена</button>
+          <button class="btn btn-accent" onclick="runResetProgress()">Сбросить прогресс</button>
+        </div>
+      `);
+    }
+
+    function runResetProgress() {
+      closeDialog();
+      sendAction("RESET_PROGRESS");
+      setTimeout(() => {
+        editorDraft = JSON.parse(JSON.stringify(state));
+        showToast("Прогресс сброшен, игра готова к старту");
+      }, 250);
+    }
+
+    function confirmFactoryReset() {
+      openDialog(`
+        <div class="dialog-title">Вернуть стандартные вопросы A1–A2</div>
+        <div class="dialog-desc">Все пользовательские правки в словах, карточках и категориях будут заменены на исходный набор.</div>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" onclick="closeDialog()">Отмена</button>
+          <button class="btn btn-danger-fill" onclick="runFactoryReset()">Восстановить</button>
+        </div>
+      `);
+    }
+
+    function runFactoryReset() {
+      closeDialog();
+      sendAction("FACTORY_RESET");
+      setTimeout(() => {
+        editorDraft = JSON.parse(JSON.stringify(state));
+        renderEditorWorkspace();
+        showToast("Стандартная база A1–A2 восстановлена");
+      }, 250);
+    }
+
+    function exportGameJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement("a");
+      a.href = dataStr;
+      a.download = "english-team-battle-data.json";
+      a.click();
+    }
+
+    function importGameJson(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const isValid =
+            parsed &&
+            typeof parsed === "object" &&
+            parsed.settings &&
+            typeof parsed.settings === "object" &&
+            Array.isArray(parsed.teams) &&
+            parsed.teams.length > 0 &&
+            parsed.round1 &&
+            Array.isArray(parsed.round1.items) &&
+            parsed.round2 &&
+            Array.isArray(parsed.round2.cards) &&
+            parsed.round3 &&
+            Array.isArray(parsed.round3.categories) &&
+            parsed.round4 &&
+            typeof parsed.round4 === "object";
+          if (isValid) {
+            await sendAction("IMPORT_STATE", { state: parsed });
+            editorDraft = JSON.parse(JSON.stringify(state || parsed));
+            renderEditorWorkspace();
+            showToast("База игры успешно загружена");
+          } else {
+            showToast("Некорректный формат JSON (нужны settings, teams, round1–round4)");
+          }
+        } catch (err) {
+          showToast("Ошибка чтения файла");
+        } finally {
+          input.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

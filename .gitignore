@@ -1,0 +1,6 @@
+deploy-to-vps.ps1
+_askpass.bat
+game-bundle.tar.gz
+node_modules/
+.DS_Store
+Thumbs.db
